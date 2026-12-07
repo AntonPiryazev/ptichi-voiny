@@ -59,7 +59,18 @@ dialog:has(.detail-sheet){width:min(96vw,88svh,840px);max-height:96svh;backgroun
 .enlist,.release,.back{top:var(--actions);height:8%;width:27.5%}.enlist{left:8.5%}.release{left:37.5%}.back{left:66.4%;width:25.5%}
 .sheet-extra{padding:9px 16px 12px;color:#ffe3ab}.sheet-extra summary{cursor:pointer}.sheet-extra .lineup-editor{margin-bottom:0}
 @media(max-width:600px){dialog:has(.detail-sheet){width:100vw;max-width:100vw}.hot.less,.hot.more{height:8%;top:calc(var(--row) - 2%);width:10%}.hot.less{left:37%}.hot.more{left:53%}}
-</style><body class="at-hq"><section id="hq" class="hq" aria-labelledby="hq-title"><div class="hq-stage"><h1 id="hq-title" class="hq-title">Птичьи войны</h1><div class="hq-buttons"><button class="hq-button" onclick="beginCampaign()"><span>Начать игру</span></button><button class="hq-button" id="resume-game" onclick="enterCity()" disabled><span>Продолжить</span></button><button class="hq-button" onclick="openOptions()"><span>Настройки</span></button></div></div></section><section id="roof" class="flight-board" aria-labelledby="board-title" hidden><div class="board-inner"><div class="board-heading"><h1 id="board-title">Доска вылетов</h1><button type="button" class="board-pause" aria-label="Пауза" title="Пауза" onclick="pauseGame()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button></div><div class="departures"><button class="departure map-sheet" onclick="visitPanel('map')"><span class="pushpin"></span><strong>Карта города</strong><span id="flight-plan" class="plan-art"></span><span class="board-note" id="board-lands"></span></button><button class="departure folder-sheet" onclick="visitPanel('gang')"><strong>Моя стая</strong><span id="folder-cards" class="portraits"></span><span class="board-note" id="board-flock"></span></button></div></div></section><header><div class="brand"><span id="logo"></span>ПТИЧЬИ <i>ВОЙНЫ</i></div><nav><button data-tab="map" class="active">Карта города</button><button data-tab="gang">Моя стая</button></nav><button class="back-hq" onclick="enterCity()">К доске</button><button class="help" onclick="guide()" aria-label="Правила игры">?</button></header><main><div class="heading"><div><div class="eyebrow"><span class="live"></span> ГОРОДСКАЯ КАМПАНИЯ</div><h1>Карта города</h1></div><div class="stats"><div><span class="gold">⚑</span><section>Территории<b id="territories"></b></section></div><div><span class="gold">◆</span><section>Крошки<b id="crumbs"></b></section></div></div></div><div class="layout"><section class="mapbox"><div class="mapwindow"><div id="mapworld"><svg id="city" viewBox="0 0 1000 570" preserveAspectRatio="none"></svg><div id="pins"></div></div><div class="maptag">⌖ &nbsp; Город Клювоград</div><div class="zoom"><button onclick="scaleMap(1)" aria-label="Увеличить карту">+</button><button onclick="scaleMap(-1)" aria-label="Уменьшить карту">−</button></div></div><div class="legend"><span><i></i>Своя территория</span><span><i></i>Нейтральная</span><span><i></i>Чужая стая</span></div></section><aside id="advisor"></aside></div><section id="roster"><div class="row"><h2>Моя стая</h2><button class="rosterlink" onclick="tab('gang')">Управление стаей ›</button></div><div class="cards" id="cards"></div></section><section id="recruit"></section></main><dialog id="modal"><div id="dialogbody"></div></dialog><script>
+
+#bird-layer{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(21,12,22,.58);padding:8px;overscroll-behavior:contain}
+body:has(#bird-layer:not([hidden])){overflow:hidden}
+#bird-panel{width:min(94vw,86svh,810px);max-height:96svh;position:relative;filter:drop-shadow(0 10px 24px #170e1e70)}
+#bird-panel .detail-sheet{isolation:isolate;background-color:transparent}
+#bird-panel .detail-sheet:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--illustration) center/100% 100% no-repeat;clip-path:polygon(8% 7%,12% 4%,26% 3%,30% 1%,47% 3%,58% 1%,73% 2.5%,86% 3%,92% 6%,93% 22%,93% 47%,94% 69%,95% 95%,92% 98%,68% 98.5%,39% 98%,8% 98.5%,5.5% 95%,6% 67%,6.7% 42%,7% 20%)}
+#bird-panel .detail-sheet[data-bird="3"]:before{clip-path:polygon(3% 6%,7% 1%,24% 1%,36% 2%,56% 0,87% 1%,96% 3%,98% 8%,98% 94%,95% 97.5%,5% 97%,1% 94%,2% 54%)}
+#bird-panel .model-button{position:absolute;left:13%;top:35%;border:1px solid #f4cb83;border-radius:20px;background:#412538ed;color:#ffe8b7;font-weight:bold;padding:.3em .65em;font-size:clamp(11px,2.4cqw,17px)}
+#bird-panel .mini-pane{position:absolute;inset:0;background:#22152388;display:grid;place-items:center}
+#bird-panel .mini-inner{width:min(90%,420px);border:2px solid #aa8557;background:#392c32;color:#ffefcd;border-radius:14px;padding:18px}
+#bird-panel #pigeon-case{max-width:100%}
+</style><body class="at-hq"><section id="hq" class="hq" aria-labelledby="hq-title"><div class="hq-stage"><h1 id="hq-title" class="hq-title">Птичьи войны</h1><div class="hq-buttons"><button class="hq-button" onclick="beginCampaign()"><span>Начать игру</span></button><button class="hq-button" id="resume-game" onclick="enterCity()" disabled><span>Продолжить</span></button><button class="hq-button" onclick="openOptions()"><span>Настройки</span></button></div></div></section><section id="roof" class="flight-board" aria-labelledby="board-title" hidden><div class="board-inner"><div class="board-heading"><h1 id="board-title">Доска вылетов</h1><button type="button" class="board-pause" aria-label="Пауза" title="Пауза" onclick="pauseGame()"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button></div><div class="departures"><button class="departure map-sheet" onclick="visitPanel('map')"><span class="pushpin"></span><strong>Карта города</strong><span id="flight-plan" class="plan-art"></span><span class="board-note" id="board-lands"></span></button><button class="departure folder-sheet" onclick="visitPanel('gang')"><strong>Моя стая</strong><span id="folder-cards" class="portraits"></span><span class="board-note" id="board-flock"></span></button></div></div></section><header><div class="brand"><span id="logo"></span>ПТИЧЬИ <i>ВОЙНЫ</i></div><nav><button data-tab="map" class="active">Карта города</button><button data-tab="gang">Моя стая</button></nav><button class="back-hq" onclick="enterCity()">К доске</button><button class="help" onclick="guide()" aria-label="Правила игры">?</button></header><main><div class="heading"><div><div class="eyebrow"><span class="live"></span> ГОРОДСКАЯ КАМПАНИЯ</div><h1>Карта города</h1></div><div class="stats"><div><span class="gold">⚑</span><section>Территории<b id="territories"></b></section></div><div><span class="gold">◆</span><section>Крошки<b id="crumbs"></b></section></div></div></div><div class="layout"><section class="mapbox"><div class="mapwindow"><div id="mapworld"><svg id="city" viewBox="0 0 1000 570" preserveAspectRatio="none"></svg><div id="pins"></div></div><div class="maptag">⌖ &nbsp; Город Клювоград</div><div class="zoom"><button onclick="scaleMap(1)" aria-label="Увеличить карту">+</button><button onclick="scaleMap(-1)" aria-label="Уменьшить карту">−</button></div></div><div class="legend"><span><i></i>Своя территория</span><span><i></i>Нейтральная</span><span><i></i>Чужая стая</span></div></section><aside id="advisor"></aside></div><section id="roster"><div class="row"><h2>Моя стая</h2><button class="rosterlink" onclick="tab('gang')">Управление стаей ›</button></div><div class="cards" id="cards"></div></section><section id="recruit"></section></main><div id="bird-layer" role="dialog" aria-modal="true" aria-label="Карточка птицы" hidden><div id="bird-panel"></div></div><dialog id="modal"><div id="dialogbody"></div></dialog><script>
 const species=['Голубь','Воробей','Ворона','Сорока'],roles=['Защитник','Налётчик','Стрелок','Диверсант'], colors=['#68b7ad','#e6ab65','#9e8ab9','#78a8c0'];
 function bird(k,mentor=false){let p=[['#889aa9','#506174','#c2ced1','#4b928b'],['#b5804e','#79513b','#ebc397','#9c623c'],['#515464','#323545','#86889a','#52566c'],['#475c70','#263a49','#ecede1','#639392']][k],ink='#202b36';return `<svg viewBox="0 0 180 135" aria-hidden="true"><g stroke="${ink}" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"><path fill="${p[1]}" d="m52 92-41 19 29 1-13 9 44-5 24-19Z"/><path fill="${p[0]}" d="M37 134q-3-31 16-52l-7 1 17-20-5 1 18-21q0-22 17-31l-4-7 13 5 1-8 9 8q28-3 40 19 10 18-1 35l8 3-10 5 8 4-10 3q12 29-8 55Z"/><path fill="${p[3]}" stroke="none" d="M78 53q12 22 32 22 19 0 33-11l-4 10 9 1-12 8 7 2-14 6 5 3-18 2-6 7-5-7-10 5-2-9-11 0 3-8-12-5 7-3-7-12Z"/><path fill="${p[2]}" stroke="none" d="M113 105q25-4 35-20 1 24-12 49h-38Z"/><path fill="${p[1]}" d="M76 78q21 6 15 22-4 17-31 26l4-9-17 8 8-12-18 7q8-30 26-40"/><path fill="none" stroke="${p[0]}" stroke-width="5" d="m53 104 17-15m-12 21 21-16"/><path fill="${mentor?'#a783a9':p[2]}" d="M106 38q9-14 24 0l-2 17q-16 8-24-5Z"/><path fill="#fff5ce" d="m108 37 22 4q-5 14-15 11-8-3-7-15Z"/><circle cx="122" cy="44" r="3.6" fill="${ink}" stroke="none"/><path fill="${p[1]}" d="m100 28 33 8-4 6-28-8Z"/><path fill="#ecaa55" d="m138 43 12-6 21 13-13 1-4 6-16-5Z"/><path fill="#c47d43" d="m140 52 15 5 7-4-8 11-13-5Z"/>${mentor?'<path fill="none" stroke="#755373" d="m108 56 5 3m4-1 5 1"/><path fill="#d99156" d="m77 64 14 9-5 7-15-9Z"/><path stroke-width="2" d="m77 68 3 2m4 0 2 2"/>':''}<path fill="none" stroke="${p[1]}" stroke-width="2" d="m94 16 6 3m6-4 6 2m-5 97 4 4 3-5m14-14 2 4 3-5"/></g></svg>`}
 // A projected city with hand-drawn roofs, courtyards, trees and a canal.
@@ -93,7 +104,7 @@ function render(){$('#territories').textContent=S.own.length+' / '+towns.length;
   const label=name+' — '+roles[k]+'. Атака '+atk[k]+', здоровье '+hp[k]+'. На вылет '+deployed+' из '+owned;
   return `<button class="bird-print" data-species="${k}" aria-label="${label}" onclick="info(${k})"><span aria-hidden="true" class="squad-count"><em>${deployed}</em> / ${owned}</span></button>`;
 }).join(''):species.map((n,k)=>`<button class="card" onclick="info(${k})"><div class="thumb" style="--c:${colors[k]}">${bird(k)}<span class="count">×${S.qty[k]}</span></div><div><b>${n}</b><small>${roles[k]}${otherTab&&S.qty[k]?' · На вылет '+flightCount(k)+'/'+S.qty[k]:''}</small></div></button>`).join('');$('#recruit').innerHTML=otherTab?'<div class="row"><h2>Вербовка</h2></div>'+species.map((n,k)=>`<article class="shop"><div><h3>${n}</h3><p>${desc[k]}</p></div><button class="yellow" ${S.money<prices[k]?'disabled':''} onclick="hire(${k})">Нанять · ◆ ${prices[k]}</button></article>`).join(''):''}
-function hire(k){if(S.money<prices[k])return;S.money-=prices[k];if(Array.isArray(S.lineup))S.lineup[k]=flightCount(k)+1;S.qty[k]++;save();render();if($('#modal').open)info(k)}
+function hire(k){if(S.money<prices[k])return;S.money-=prices[k];S.qty[k]++;save();render();if($('#modal').open)info(k)}
 function tab(n){otherTab=n==='gang';$('.layout').hidden=otherTab;$('#roster').hidden=!otherTab;document.body.classList.toggle('map-only',!otherTab);$('.heading h1').textContent=otherTab?'Моя стая':'Карта города';$('#roster h2').textContent=otherTab?'Состав стаи':'Моя стая';$('.rosterlink').hidden=otherTab;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===n));render()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));function pick(i){S.intro=false;selected=i;save();render();if(!otherTab){const t=towns[i],mine=S.own.includes(i);show(xbtn+'<h2>'+t[0]+'</h2><p>'+t[4]+'</p><p class="hint">'+(mine?'Территория твоей стаи.':'Награда за захват: '+reward(i)+' крошек.')+'</p><button class="yellow" onclick="'+(mine?'closeD()':'battle()')+'">'+(mine?'На карту':'Начать бой')+'</button>')}}function reward(i){return towns[i][3]===1?18:32}function show(h){$('#dialogbody').innerHTML=h;if(!$('#modal').open)$('#modal').showModal()}function closeD(){if(B)return;$('#modal').close()}const xbtn='<button class="quiet" onclick="closeD()" aria-label="Закрыть">×</button>';const sheetNotes=[
   'Старожил городских крыш. Крепкое оперение и стайный дух.',
@@ -101,6 +112,55 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.t
   'Метко бросает вишнёвые косточки. Меткий глаз и разведка.',
   'Мастер проникновения и отвлечения внимания. Взломщик и отвлечение.'
 ];
+let sheetBird=0;
+function layerContent(html,k){
+  const layer=$('#bird-layer'), panel=$('#bird-panel');
+  const previous=layer.hidden?null:document.activeElement?.getAttribute('class');
+  sheetBird=k;
+  if(layer.hidden){
+    layer.hidden=false;
+    for(const node of document.querySelectorAll('body > header, body > main'))node.inert=true;
+  }
+  panel.innerHTML=html;
+  const sheet=panel.querySelector('.detail-sheet');
+  // Read the supplied illustration before moving it to the cut-paper surface.
+  sheet.style.backgroundImage='';
+  const art=getComputedStyle(sheet).backgroundImage;
+  sheet.style.setProperty('--illustration',art);sheet.style.backgroundImage='none';
+  const target=Array.from(panel.querySelectorAll('button:not(:disabled)')).find(b=>b.className===previous);
+  (target||panel.querySelector('.back')).focus({preventScroll:true});
+}
+function hideBird(){
+  $('#bird-layer').hidden=true;
+  $('#bird-panel').replaceChildren();
+  for(const node of document.querySelectorAll('body > header, body > main'))node.inert=false;
+  document.querySelector('.bird-print[data-species="'+sheetBird+'"]')?.focus({preventScroll:true});
+}
+function dismissMini(){
+  $('#bird-panel .mini-pane')?.remove();
+  $('#bird-panel .detail-sheet').inert=false;
+  $('#bird-panel .back').focus({preventScroll:true});
+}
+function miniPane(markup){
+  $('#bird-panel .detail-sheet').inert=true;
+  $('#bird-panel').insertAdjacentHTML('beforeend','<div class="mini-pane"><div class="mini-inner">'+markup+'</div></div>');
+  $('#bird-panel .mini-pane button').focus({preventScroll:true});
+}
+function viewModel(){
+  miniPane('<div id="model-slot"></div><button class="alt" onclick="dismissMini()">К карточке</button>');
+  $('#model-slot').appendChild(pigeonCase);
+}
+$('#bird-layer').addEventListener('click',e=>{if(e.target===e.currentTarget)hideBird()});
+$('#bird-layer').addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if($('#bird-panel .mini-pane'))dismissMini();else hideBird()}
+  if(e.key==='Tab'){
+    const root=$('#bird-panel .mini-pane')||$('#bird-panel');
+    const items=[...root.querySelectorAll('button:not(:disabled),[tabindex="0"]')];
+    const first=items[0],last=items[items.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+});
 function info(k,amount=1){
   const active=flightCount(k), owned=S.qty[k], totalFlight=species.reduce((s,_,i)=>s+flightCount(i),0);
   const maxRelease=Math.min(owned-(totalFlight===active?1:0),owned);
@@ -108,8 +168,7 @@ function info(k,amount=1){
   amount=Math.max(1,Math.min(amount,Math.max(1,affordable,maxRelease)));
   const cost=amount*prices[k];
   const hot=(cls,label,action,disabled=false)=>`<button class="hot ${cls}" type="button" aria-label="${label}" title="${label}" onclick="${action}" ${disabled?'disabled':''}></button>`;
-  const button=(label,action,disabled)=>`<button class="alt" onclick="${action}" ${disabled?'disabled':''}>${label}</button>`;
-  show(`<div class="detail-sheet" data-bird="${k}" role="group" aria-label="${species[k]} — ${roles[k]}. ${sheetNotes[k]} Атака ${atk[k]}, здоровье ${hp[k]}, дальность ${range[k]}.">
+  layerContent(`<div class="detail-sheet" data-bird="${k}" role="group" aria-label="${species[k]} — ${roles[k]}. ${sheetNotes[k]} Атака ${atk[k]}, здоровье ${hp[k]}, дальность ${range[k]}.">
     <output class="ink-value owned" aria-label="В отряде">${active}</output>
     <output class="ink-value quantity" aria-label="Количество для действия">${amount}</output>
     <output class="ink-value price" aria-label="Стоимость найма">${cost}</output>
@@ -118,25 +177,22 @@ function info(k,amount=1){
     ${hot('more','Увеличить количество','info('+k+','+(amount+1)+')',amount>=Math.max(affordable,maxRelease))}
     ${hot('enlist','Нанять за '+cost+' крошек','recruitBatch('+k+','+amount+')',amount>affordable)}
     ${hot('release','Распустить '+amount+' птиц','askRelease('+k+','+amount+')',amount>maxRelease)}
-    ${hot('back','К стае','closeD()')}
-  </div><details class="sheet-extra"><summary>Управление вылетом${k===0?' и 3D-модель':''}</summary><div class="lineup-editor"><b>На вылет · ${active} из ${owned}</b>${button('−','changeLineup('+k+',-1)',!active||totalFlight===1)}${button('+','changeLineup('+k+',1)',active>=owned)}</div>${k===0?'<div id="case-slot"></div>':''}</details>`);
-  if(k===0)$('#case-slot').appendChild(pigeonCase);
+    ${hot('back','К стае','hideBird()')}
+    ${k===0?'<button class="model-button" onclick="viewModel()">3D-модель</button>':''}
+  </div>`,k);
 }
 function recruitBatch(k,n){
   if(!Number.isInteger(n)||n<1||n*prices[k]>S.money)return;
-  const next=species.map((_,i)=>flightCount(i));
-  S.money-=n*prices[k];S.qty[k]+=n;next[k]+=n;S.lineup=next;
+  S.money-=n*prices[k];S.qty[k]+=n;
   save();render();info(k);
 }
 function askRelease(k,n){
-  show('<h2>Распустить птиц?</h2><p>'+species[k]+' · '+n+' шт. покинут стаю. Крошки за наём не возвращаются.</p><div class="actions"><button class="alt" autofocus onclick="info('+k+','+n+')">Отмена</button><button class="yellow" onclick="releaseBatch('+k+','+n+')">Распустить</button></div>');
+  miniPane('<h2>Распустить птиц?</h2><p>'+species[k]+' · '+n+' шт. покинут стаю. Крошки за наём не возвращаются.</p><div class="actions"><button class="alt" autofocus onclick="info('+k+','+n+')">Отмена</button><button class="yellow" onclick="releaseBatch('+k+','+n+')">Распустить</button></div>');
 }
 function releaseBatch(k,n){
   if(!Number.isInteger(n)||n<1||n>S.qty[k])return;
-  const next=species.map((_,i)=>flightCount(i));
-  next[k]=Math.min(next[k],S.qty[k]-n);
-  if(!next.some(Boolean))return;
-  S.qty[k]-=n;S.lineup=next;save();render();info(k);
+  if(S.qty.reduce((sum,v)=>sum+v,0)<=n)return;
+  S.qty[k]-=n;save();render();info(k);
 }
 function guide(){show(xbtn+'<h2>Как играть</h2><p>Займи все районы Клювограда. Выбери метку на карте и начни бой. За победы получишь крошки для вербовки птиц.</p><p>Каждый отряд один раз за раунд может пройти до двух клеток, атаковать врага в пределах дальности или встать в защиту. Нажми на подсвеченную клетку или цель. Защита вдвое уменьшает урон до следующего хода.</p><p>После боя птицы возвращаются в стаю с полным здоровьем. Прогресс сохраняется в этом браузере.</p><button class="yellow" onclick="closeD()">Понятно</button>')}
 function transform(){let x=($('.mapwindow').clientWidth*(zoom-1))/2,y=($('.mapwindow').clientHeight*(zoom-1))/2;panX=Math.max(-x,Math.min(x,panX));panY=Math.max(-y,Math.min(y,panY));$('#mapworld').style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')'}function scaleMap(d){zoom=Math.max(1,Math.min(1.8,zoom+d*.2));transform()}let drag=null;$('.mapwindow').onpointerdown=e=>{if(zoom<=1||e.target.closest('button'))return;drag=[e.clientX-panX,e.clientY-panY];e.currentTarget.setPointerCapture(e.pointerId)};$('.mapwindow').onpointermove=e=>{if(drag){panX=e.clientX-drag[0];panY=e.clientY-drag[1];transform()}};$('.mapwindow').onpointerup=$('.mapwindow').onpointercancel=()=>drag=null;
@@ -386,17 +442,7 @@ const pigeonCase=document.createElement('div');
 pigeonCase.id='pigeon-case';
 pigeonCase.innerHTML='<canvas tabindex="0" role="group" aria-label="Объёмная модель голубя, вращение стрелками"></canvas><small>Потяни, чтобы повернуть</small>';
 mountPigeonViewer(pigeonCase.querySelector('canvas'));
-function flightCount(k) {
-  const count=S.lineup?.[k];
-  return Number.isInteger(count)?Math.min(S.qty[k],Math.max(0,count)):S.qty[k];
-}
-function changeLineup(k,delta) {
-  const next=species.map((_,i)=>flightCount(i));
-  next[k]=Math.max(0,Math.min(S.qty[k],next[k]+delta));
-  if(!next.some(Boolean))return;
-  S.lineup=next;
-  save();render();info(k);document.querySelector(".sheet-extra").open=true;
-}
+function flightCount(k){return S.qty[k]}
 function boardPlan() {
 
   const flags=towns.map((t,i)=>{
@@ -415,7 +461,7 @@ function refreshBoard() {
     const tilt=members.length===1?-5:-10+20*i/(members.length-1);
     return '<span class="dossier" style="--left:'+left+'%;--tilt:'+tilt+'deg;--tint:'+colors[b.k]+'"><span class="mug">'+bird(b.k)+'</span><b>'+b.name+' ×'+b.count+'</b></span>';
   }).join('');
-  $('#board-flock').textContent='На вылет · '+species.reduce((sum,_,k)=>sum+flightCount(k),0)+' из '+S.qty.reduce((a,b)=>a+b,0);
+  $('#board-flock').textContent='На вылет · '+species.reduce((sum,_,k)=>sum+flightCount(k),0);
 }
 
 </script></body></html>
