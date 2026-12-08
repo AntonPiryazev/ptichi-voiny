@@ -312,9 +312,108 @@ function schoolCell(i, active, reachable) {
   const hex = '<g '+attrs+' class="school-cell '+cls+'" transform="translate('+x+' '+y+')"><polygon points="0,-39.33 51.5,-19.67 51.5,19.67 0,39.33 -51.5,19.67 -51.5,-19.67"/></g>';
   if (!unit) return {hex,figure:''};
   const side = unit.enemy ? 'foe' : 'ally';
-  const figure = '<g onclick="act('+i+')" class="formation '+side+(unit===active?' acting':'')+'" transform="translate('+x+' '+y+')"><ellipse rx="46" ry="17"/><foreignObject x="-56" y="-109" width="112" height="108"><div xmlns="http://www.w3.org/1999/xhtml" class="school-bird bird-'+unit.k+'"></div></foreignObject><rect x="-47" y="-8" width="94" height="25" rx="12"/><text y="11">×'+Math.ceil(unit.h/hp[unit.k])+' ♥'+unit.h+'</text></g>';
+  const figure = '<g data-unit="'+i+'" onclick="act('+i+')" class="formation '+side+(unit===active?' acting':'')+'" transform="translate('+x+' '+y+')"><ellipse rx="46" ry="17"/><foreignObject x="-56" y="-109" width="112" height="108"><div xmlns="http://www.w3.org/1999/xhtml" class="school-bird bird-'+unit.k+'"></div></foreignObject><rect x="-47" y="-8" width="94" height="25" rx="12"/><text y="11">×'+Math.ceil(unit.h/hp[unit.k])+' ♥'+unit.h+'</text></g>';
   return {hex,figure};
 }
+
+function schoolPoint(cell) {
+  const row = Math.floor(cell / schoolCols);
+  return {x:70 + (cell % schoolCols + (row % 2)/2)*103, y:321 + row*59};
+}
+function schoolEffect(svg, tag, attributes) {
+  const element = document.createElementNS(svg.namespaceURI, tag);
+  for (const [key,value] of Object.entries(attributes)) element.setAttribute(key,value);
+  element.style.pointerEvents = 'none';
+  svg.append(element);
+  return element;
+}
+function schoolFrames(fight, duration, paint) {
+  const start = performance.now();
+  return new Promise(resolve => {
+    function frame(now) {
+      if (B !== fight) return resolve();
+      const p = Math.min(1, (now-start)/duration);
+      paint(p);
+      if (p < 1) requestAnimationFrame(frame);
+      else resolve();
+    }
+    requestAnimationFrame(frame);
+  });
+}
+async function schoolAction(actor, cell, victim) {
+  const fight = B;
+  if (fight.busy) return;
+  fight.busy = true;
+  const svg = document.querySelector('.school-grid');
+  const figure = svg?.querySelector('[data-unit="'+actor.pos+'"]');
+  const target = victim && svg?.querySelector('[data-unit="'+cell+'"]');
+  const motion = figure && !document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const from = schoolPoint(actor.pos), to = schoolPoint(cell);
+  const dx = to.x-from.x, dy = to.y-from.y;
+  const sprite = figure?.querySelector('foreignObject');
+  const effect = (tag,attrs) => schoolEffect(svg,tag,attrs);
+  const shift = (node,x,y) => node.setAttribute('transform','translate('+x+' '+y+')');
+  const status = document.querySelector('.yard-controls [role=status]');
+  document.querySelector('.yard-controls .defend').disabled = true;
+  const before = victim?.h;
+  let applied = false;
+  function apply() {
+    if (applied || B !== fight) return;
+    applied = true;
+    if (victim) msg = hit(actor,victim);
+    else { actor.pos=cell; msg=species[actor.k]+' занимает позицию.'; }
+    status.textContent = msg;
+  }
+  try {
+    if (!motion) { apply(); return; }
+    svg.append(figure);
+    if (!victim) {
+      await schoolFrames(fight, 430 + schoolDistance(actor.pos,cell)*75, p=>{
+        const t=p*p*(3-2*p), lift=Math.sin(Math.PI*p);
+        shift(figure,from.x+dx*t,from.y+dy*t);
+        sprite.setAttribute('transform','translate(0 '+(-lift*47)+') rotate('+(Math.sin(2*Math.PI*p)*7)+' 0 -35)');
+        figure.querySelector('ellipse').style.opacity=String(1-.55*lift);
+      });
+      apply();
+      return;
+    }
+    const distance=Math.hypot(dx,dy), nx=dx/distance, ny=dy/distance;
+    const ranged=schoolDistance(actor.pos,cell)>1;
+    const reach=ranged?20:distance*.65;
+    await schoolFrames(fight,210,p=>{
+      const lunge=p<.35?-9*Math.sin(p/.35*Math.PI/2):-9+(reach+9)*((p-.35)/.65)**2;
+      shift(sprite,nx*lunge,ny*lunge-9*Math.sin(p*Math.PI));
+    });
+    if (B!==fight) return;
+    if (ranged) {
+      const shot=effect('circle',{r:7,fill:'#ffb94b',stroke:'#341622','stroke-width':3});
+      await schoolFrames(fight,200,p=>{shot.setAttribute('cx',from.x+dx*p);shot.setAttribute('cy',from.y-61+dy*p-24*Math.sin(Math.PI*p));});
+      shot.remove();
+    }
+    if (B!==fight) return;
+    apply();
+    const label=effect('text',{'text-anchor':'middle',fill:'#ffe496',stroke:'#38101d','stroke-width':5,'paint-order':'stroke', 'font-size':36,'font-weight':900});
+    label.textContent='−'+(before-victim.h);
+    const spark=effect('path',{d:'M0 -26 6 -8 21 -17 13 -2 29 5 10 8 13 24 -1 12 -15 24 -10 6 -29 2 -12 -5 -18 -21 -4 -11Z',fill:'#fff0a7',stroke:'#ed7847','stroke-width':3});
+    if (target) target.querySelector('text').textContent='×'+Math.ceil(victim.h/hp[victim.k])+' ♥'+victim.h;
+    await schoolFrames(fight,450,p=>{
+      shift(sprite,nx*reach*Math.max(0,1-p*3),ny*reach*Math.max(0,1-p*3));
+      const recoil=Math.sin(p*Math.PI*4)*(1-p)*13;
+      if (target) {
+        shift(target,to.x+nx*recoil,to.y+ny*recoil);
+        target.style.filter=p<.28?'brightness(1.8)':'';
+        if (!victim.h) target.style.opacity=String(1-p);
+      }
+      spark.setAttribute('transform','translate('+to.x+' '+(to.y-50)+') scale('+(1+p)+')');
+      spark.style.opacity=String(Math.max(0,1-p*3));
+      shift(label,to.x,to.y-84-p*46);
+      label.style.opacity=String(Math.min(1,(1-p)*4));
+    });
+  } finally {
+    if (B===fight) { apply(); fight.busy=false; advance(); }
+  }
+}
+
 function drawSchool(active) {
   const reachable = new Set(moves(active));
   const cells = Array.from({length:schoolCols*schoolRows},(_,i)=>schoolCell(i,active,reachable));
@@ -331,9 +430,9 @@ const dist=(a,b)=>B?.school?schoolDistance(a,b):Math.abs(a%6-b%6)+Math.abs(Math.
 function moves(u){let seen=new Set([u.pos]),q=[u.pos];for(let n=0;n<(B.school?3:2);n++){let next=[];for(let p of q)for(let t=0;t<(B.school?schoolRows*schoolCols:24);t++)if(!seen.has(t)&&dist(p,t)===1&&!B.all.some(a=>a.h>0&&a.pos===t)){seen.add(t);next.push(t)}q=next}seen.delete(u.pos);return [...seen]}
 function hit(u,v){let count=Math.ceil(u.h/hp[u.k]),d=Math.max(1,Math.round(atk[u.k]*count*(u.k===1?1+.12*(count-1):1)*(v.k===0?.7:1)*(v.guard?.5:1)));v.h=Math.max(0,v.h-d);return species[u.k]+' атакует. '+species[v.k]+' получает '+d+' урона.'}
 function draw(){let u=B.all[B.turn];if(B.school){drawSchool(u);return}let mov=moves(u);show('<div class="small">БОЙ ЗА ТЕРРИТОРИЮ · РАУНД '+B.round+'</div><h2>'+towns[selected][0]+'</h2><p class="hint">'+(u.enemy?'Ход соперника':'Твой ход')+' · '+species[u.k]+' · Дальность '+range[u.k]+'</p><div class="field">'+Array.from({length:24},(_,i)=>{let a=B.all.find(a=>a.h>0&&a.pos===i);return `<button aria-label="${a?(a.enemy?'Враг ':'Союзник ')+species[a.k]+', здоровье '+a.h:'Клетка '+(i+1)}" class="tile ${a?.enemy?'enemy':''} ${a===u?'current':''} ${mov.includes(i)&&!u.enemy?'step':''}" onclick="act(${i})">${a?bird(a.k)+'<small>×'+Math.ceil(a.h/hp[a.k])+' · ♥'+a.h+'</small>':''}</button>`}).join('')+'</div><p class="log">'+msg+'</p><div class="actions"><button class="yellow" '+(u.enemy?'disabled':'')+' onclick="guard()">Защита</button><button class="alt" onclick="finish(false,true)">Отступить</button></div>')}
-function act(p){if(!B)return;let u=B.all[B.turn];if(u.enemy)return;let a=B.all.find(a=>a.h>0&&a.pos===p);if(a&&a.enemy&&dist(u.pos,p)<=range[u.k])msg=hit(u,a);else if(!a&&moves(u).includes(p)){u.pos=p;msg=species[u.k]+' занимает позицию.'}else{msg=a&&!a.enemy?desc[a.k]:'Слишком далеко. Выбери подсвеченную клетку.';draw();return}advance()}
-function guard(){if(!B)return;let u=B.all[B.turn];if(u.enemy)return;u.guard=true;msg=species[u.k]+' встаёт в защиту.';advance()}
-function advance(){for(let side of [true,false])if(!B.all.some(a=>a.h>0&&a.enemy===side))return finish(side,false);do{B.turn=(B.turn+1)%B.all.length;if(!B.turn)B.round++}while(B.all[B.turn].h<=0);let u=B.all[B.turn];u.guard=false;draw();if(u.enemy){let ref=B;setTimeout(()=>{if(B!==ref)return;let targets=B.all.filter(a=>a.h>0&&!a.enemy).sort((a,b)=>dist(u.pos,a.pos)-dist(u.pos,b.pos)||a.h-b.h),t=targets[0];if(dist(u.pos,t.pos)<=range[u.k])msg=hit(u,t);else{let m=moves(u).sort((a,b)=>dist(a,t.pos)-dist(b,t.pos));if(m.length)u.pos=m[0];msg=species[u.k]+' противника меняет позицию.'}advance()},550)}}
+function act(p){if(!B||B.busy)return;let u=B.all[B.turn];if(u.enemy)return;let a=B.all.find(a=>a.h>0&&a.pos===p);if(a&&a.enemy&&dist(u.pos,p)<=range[u.k]){if(B.school)return schoolAction(u,p,a);msg=hit(u,a)}else if(!a&&moves(u).includes(p)){if(B.school)return schoolAction(u,p,null);u.pos=p;msg=species[u.k]+' занимает позицию.'}else{msg=a&&!a.enemy?desc[a.k]:'Слишком далеко. Выбери подсвеченную клетку.';draw();return}advance()}
+function guard(){if(!B||B.busy)return;let u=B.all[B.turn];if(u.enemy)return;u.guard=true;msg=species[u.k]+' встаёт в защиту.';advance()}
+function advance(){for(let side of [true,false])if(!B.all.some(a=>a.h>0&&a.enemy===side))return finish(side,false);do{B.turn=(B.turn+1)%B.all.length;if(!B.turn)B.round++}while(B.all[B.turn].h<=0);let u=B.all[B.turn];u.guard=false;draw();if(u.enemy){let ref=B;setTimeout(()=>{if(B!==ref)return;let targets=B.all.filter(a=>a.h>0&&!a.enemy).sort((a,b)=>dist(u.pos,a.pos)-dist(u.pos,b.pos)||a.h-b.h),t=targets[0];if(dist(u.pos,t.pos)<=range[u.k]){if(B.school)return schoolAction(u,t.pos,t);msg=hit(u,t)}else{let m=moves(u).sort((a,b)=>dist(a,t.pos)-dist(b,t.pos));if(m.length){if(B.school)return schoolAction(u,m[0],null);u.pos=m[0]}msg=species[u.k]+' противника меняет позицию.'}advance()},550)}}
 function finish(win,retreat){let bonus=win&&B.all.some(a=>!a.enemy&&a.k===3&&a.h>0)?6:0;B=null;if(win){S.own.push(selected);S.money+=reward(selected)+bonus;save()}render();show(xbtn+'<div class="unitpic">'+bird(0,true)+'</div><h2>'+(S.own.length===towns.length?'Клювоград твой!':win?'Территория захвачена!':retreat?'Стая отступила':'Соперник удержал район')+'</h2><p>'+(win?towns[selected][0]+' теперь под твоим крылом. Награда — '+(reward(selected)+bonus)+' крошек.':'Все птицы вернулись в родной двор. Можно изменить состав и попробовать снова.')+'</p><button class="yellow" onclick="closeD()">На карту</button>')}
 $('#modal').addEventListener('cancel',e=>{if(B)e.preventDefault()});render();
 </script><script>let campaignExists = false;
