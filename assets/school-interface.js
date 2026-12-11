@@ -22,8 +22,8 @@ function talent(b,t,o){if(B)return;let p=structuredClone(profile(treeBird));if(E
 function resetTree(){if(B)return;saveBuild(treeBird,{...E.fresh(),level:profile(treeBird).level});tree(treeBird)}
 function start(sandbox=false){
  if(B&&!g)return;
- const left=[0,1].filter(k=>flightCount(k)>0);
- if(!left.length&&!sandbox){show(xbtn+'<h2>Кого отправить во двор?</h2><p>Для боя нужен голубь или воробей. Обеих птиц можно нанять в редакторе стаи.</p><button class="yellow" onclick="closeD();tab(&quot;gang&quot;)">К стае</button>');return}
+ const left=S.lineup.filter(k=>k===0||k===1);
+ if(!left.length&&!sandbox){show(xbtn+'<h2>Кого отправить во двор?</h2><p>Для боя нужен голубь или воробей. Добавь одну из них в действующую стаю.</p><button class="yellow" onclick="closeD();tab(&quot;gang&quot;)">К стае</button>');return}
  teams=[(left.length?left:[0,1]),[0,1]];manual=false;speed=1;dev=sandbox;restart(sandbox);
 }
 function restart(sandbox=true){
