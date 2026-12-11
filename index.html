@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101821"><title>Птичьи войны</title><style>.detail-sheet[data-bird="0"]{background-image:url("assets/birdwars-1.webp")}
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101821"><title>Птичьи войны</title><link rel="stylesheet" href="assets/flock-book.css"><style>.detail-sheet[data-bird="0"]{background-image:url("assets/birdwars-1.webp")}
 .detail-sheet[data-bird="1"]{background-image:url("assets/birdwars-2.webp")}
 </style><style>.detail-sheet[data-bird="2"]{background-image:url("assets/birdwars-3.webp")}
 .detail-sheet[data-bird="3"]{background-image:url("assets/birdwars-4.webp")}
@@ -226,11 +226,20 @@ function mapStop(t,i){
   const position='left:'+((left-42)/1452*100)+'%;top:'+((top-215)/682*100)+'%;width:'+((right-left)/1452*100)+'%;height:'+((bottom-top)/682*100)+'%';
   return '<button class="map-stop '+(owned&&i!==0?'captured':'')+'" style="'+position+'" aria-label="'+t[0]+'. '+state+'" title="'+t[0]+' · '+state+'" onclick="pick('+i+')"></button>';
 }
-function render(){$('#territories').textContent=S.own.length+' / '+towns.length;$('#crumbs').textContent=S.money;$('#pins').innerHTML=towns.map(mapStop).join('');let mine=S.own.includes(selected),t=towns[selected];$('#advisor').innerHTML=`<div class="portrait"><span class="portraitcaption">НАСТАВНИК</span>${bird(0,true)}</div><div class="adbody"><h3>${S.intro?'Гриша Кривоклюв':t[0]}</h3><p>${S.intro?'«Салага, думаешь, город людской? Ха! Каждый двор тут держит своя стая. Собирай пернатых — пора отвоевать себе место!»':t[4]+' '+(mine?'Это территория твоей стаи.':'За захват — '+reward(selected)+' крошек.')}</p><button class="yellow" onclick="${S.intro?'pick(3)':mine?"tab('gang')":'battle()'}">${S.intro?'Осмотреть мусорку':mine?'Собрать стаю':'Начать бой'}</button></div>`;$('#cards').classList.toggle('flock-prints',otherTab);$('#cards').innerHTML=otherTab?species.map((name,k)=>{
-  const deployed=flightCount(k),owned=S.qty[k];
-  const label=name+' — '+roles[k]+'. Атака '+atk[k]+', здоровье '+hp[k]+'. На вылет '+deployed+' из '+owned;
-  return `<button class="bird-print" data-species="${k}" aria-label="${label}" onclick="info(${k})"><span aria-hidden="true" class="squad-count"><em>${deployed}</em> / ${owned}</span></button>`;
-}).join(''):species.map((n,k)=>`<button class="card" onclick="info(${k})"><div class="thumb" style="--c:${colors[k]}">${bird(k)}<span class="count">×${S.qty[k]}</span></div><div><b>${n}</b><small>${roles[k]}${otherTab&&S.qty[k]?' · На вылет '+flightCount(k)+'/'+S.qty[k]:''}</small></div></button>`).join('');}
+function render(){$('#territories').textContent=S.own.length+' / '+towns.length;$('#crumbs').textContent=S.money;$('#pins').innerHTML=towns.map(mapStop).join('');let mine=S.own.includes(selected),t=towns[selected];$('#advisor').innerHTML=`<div class="portrait"><span class="portraitcaption">НАСТАВНИК</span>${bird(0,true)}</div><div class="adbody"><h3>${S.intro?'Гриша Кривоклюв':t[0]}</h3><p>${S.intro?'«Салага, думаешь, город людской? Ха! Каждый двор тут держит своя стая. Собирай пернатых — пора отвоевать себе место!»':t[4]+' '+(mine?'Это территория твоей стаи.':'За захват — '+reward(selected)+' крошек.')}</p><button class="yellow" onclick="${S.intro?'pick(3)':mine?"tab('gang')":'battle()'}">${S.intro?'Осмотреть мусорку':mine?'Собрать стаю':'Начать бой'}</button></div>`;$('#cards').innerHTML=otherTab?flockBook():species.map((n,k)=>`<button class="card" onclick="info(${k})"><div class="thumb" style="--c:${colors[k]}">${bird(k)}<span class="count">×${S.qty[k]}</span></div><div><b>${n}</b><small>${roles[k]}${otherTab&&S.qty[k]?' · На вылет '+flightCount(k)+'/'+S.qty[k]:''}</small></div></button>`).join('');}
+function flockBook(){
+  const active = species.map((_,k)=>k).filter(k=>flightCount(k)>0);
+  const icon = (k,slot)=>{
+    if(k===undefined)return '<span class="vacancy" role="img" aria-label="Свободное место"></span>';
+    const qty=flightCount(k);
+    return `<button class="${slot?'squad-bird':'collection-bird'}" data-species="${k}" aria-label="${species[k]}, в стае ${qty}" onclick="info(${k})"><span aria-hidden="true">${slot?'×'+qty:species[k]}</span></button>`;
+  };
+  return `<section class="flock-book" aria-label="Моя стая">
+    <button class="book-back" aria-label="К доске" onclick="enterCity()"></button>
+    <div class="book-line" role="group" aria-label="Действующая стая">${Array.from({length:5},(_,i)=>icon(active[i],true)).join('')}</div>
+    <div class="book-grid" role="group" aria-label="Птицы">${species.map((_,k)=>icon(k,false)).join('')}${'<span role="img" aria-label="Неизвестная птица" class="unknown-bird"></span>'.repeat(16)}</div>
+  </section>`;
+}
 function hire(k){if(S.money<prices[k])return;S.money-=prices[k];S.qty[k]++;save();render();if($('#modal').open)info(k)}
 function tab(n){otherTab=n==='gang';$('.layout').hidden=otherTab;$('#roster').hidden=!otherTab;document.body.classList.toggle('map-only',!otherTab);$('.heading h1').textContent=otherTab?'Моя стая':'Карта города';$('#roster h2').textContent='Моя стая';$('.rosterlink').hidden=otherTab;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===n));render()}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));function pick(i){S.intro=false;selected=i;save();render();if(!otherTab){const t=towns[i],mine=S.own.includes(i);show(xbtn+'<h2>'+t[0]+'</h2><p>'+t[4]+'</p><p class="hint">'+(mine?'Территория твоей стаи.':'Награда за захват: '+reward(i)+' крошек.')+'</p><button class="yellow" onclick="'+(mine?'closeD()':'battle()')+'">'+(mine?'На карту':'Начать бой')+'</button>'+(t[0]==='Школьный двор'?(mine?'<button class="yellow" onclick="SchoolGame.start()">Тренировка во дворе</button>':'')+'<details><summary>Панель разработчика</summary><button class="alt" onclick="SchoolGame.start(true)">Тестовый бой</button></details>':''))}}function reward(i){return towns[i][3]===1?18:32}function show(h){$('#dialogbody').innerHTML=h;if(!$('#modal').open)$('#modal').showModal()}function closeD(){if(B)return;$('#modal').close()}const xbtn='<button class="quiet" onclick="closeD()" aria-label="Закрыть">×</button>';const sheetNotes=[
@@ -261,7 +270,7 @@ function hideBird(){
   $('#bird-layer').hidden=true;
   $('#bird-panel').replaceChildren();
   for(const node of document.querySelectorAll('body > header, body > main'))node.inert=false;
-  document.querySelector('.bird-print[data-species="'+sheetBird+'"]')?.focus({preventScroll:true});
+  document.querySelector('.collection-bird[data-species="'+sheetBird+'"]')?.focus({preventScroll:true});
 }
 function dismissMini(){
   $('#bird-panel .mini-pane')?.remove();
