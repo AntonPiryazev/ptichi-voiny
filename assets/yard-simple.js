@@ -6,17 +6,20 @@ const base=[
  {name:'Голубь',role:'Боец',hp:140,atk:28,def:35,move:4,init:45,range:1},
  {name:'Воробей',role:'Налётчик',hp:85,atk:36,def:5,move:6,init:90,range:1},
  {name:'Ворона',role:'Стрелок',hp:75,atk:38,def:5,move:2,init:40,range:6},
- {name:'Сорока',role:'Диверсант',hp:100,atk:24,def:15,move:4,init:60,range:1}
+ {name:'Сорока',role:'Диверсант',hp:100,atk:24,def:15,move:4,init:60,range:1},
+ {name:'Снегирь',role:'Заводила',hp:135,atk:15,def:40,move:2,init:50,range:1}
 ];
 const skills=[
  [{name:'Двойной клевок',cd:3,range:1,text:'Два удара по одному противнику. Каждый наносит 90% атаки и отдельно проходит через защиту и щит. Усиление атаки действует на оба удара.'},
   {name:'Пернатый щит',cd:4,range:0,text:'Голубь получает щит на 25% текущего здоровья. Щит поглощает урон после защиты до полного разрушения. Пока щит действует, создать новый нельзя.'}],
- [{name:'С разгону',cd:3,range:6,text:'Пройди до 6 клеток по свободному маршруту и ударь соседнего противника. Каждая пройденная клетка добавляет 10% к силе удара, максимум 60%. Расходует также обычное передвижение.'},
+ [{name:'С разгону',cd:3,range:6,text:'Пройди до 6 клеток по свободному маршруту и ударь соседнего противника. Каждая пройденная клетка добавляет 10% к силе удара, максимум 60%.'},
   {name:'Не поймаешь!',cd:4,range:0,text:'До конца следующего собственного хода Воробья нельзя выбрать целью вражеского действия. Можно двигаться. Собственная атака завершает скрытность, урон по области проходит сквозь неё.'}],
  [{name:'Косточковый дождь',cd:4,range:6,text:'Обстреливает клетку и шесть соседних. Каждый противник в области получает 80% атаки. Достаёт за укрытиями и поражает скрытых птиц. Союзники в безопасности.'},
-  {name:'Запасной аэродром',cd:3,range:6,text:'Перелёт на свободную клетку через птиц и препятствия. Обычное передвижение доступно до или после перелёта.'}],
+  {name:'Запасной аэродром',cd:3,range:6,text:'Перелёт на свободную клетку через птиц и препятствия. Перелёт завершает ход.'}],
  [{name:'Клюв на замок',cd:4,range:1,text:'На 2 собственных хода цели блокирует обе её способности. Передвижение, обычная атака, действующие щиты и перезарядки сохраняются. Очищение снимает эффект. Повторное применение обновляет длительность.'},
-  {name:'Подмена',cd:4,range:4,text:'Два разных видимых противника в радиусе 4 клеток одновременно меняются местами. Урон отсутствует. Здоровье, эффекты, передвижение и место в очереди сохраняются.'}]
+  {name:'Подмена',cd:4,range:4,text:'Два разных видимых противника в радиусе 4 клеток одновременно меняются местами. Урон отсутствует. Здоровье, эффекты, передвижение и место в очереди сохраняются.'}],
+ [{name:'За район!',cd:4,range:2,text:'Атака ближайших союзников повышается на 25% на два их хода.'},
+  {name:'Залечим раны',cd:4,range:3,text:'Снимает отрицательные эффекты. В начале трёх следующих ходов союзник восстанавливает по 15% максимального здоровья.'}]
 ];
 function skill(u,i){return i===0?{name:'Обычная атака',cd:0,range:base[u.k].range,text:'Урон равен атаке с учётом защиты цели.'}:skills[u.k][i-1]}
 function cube(i){let z=Math.floor(i/cols),x=i%cols-Math.floor(z/2);return [x,-x-z,z]}
@@ -34,24 +37,28 @@ function create(teams,random=Math.random){
  const g={units:[],queue:[],round:0,log:[],events:[],result:null};
  teams.forEach((team,side)=>team.slice(0,5).forEach((k,i)=>g.units.push({
    k,id:g.units.length,side,pos:(team.length<3?3+i*4:1+i*2)*cols+(side?13:1),tie:random(),
-   hp:base[k].hp,shield:0,hidden:0,locked:0,attackFactor:1,cd:[0,0,0]
+   hp:base[k].hp,shield:0,hidden:0,locked:0,boost:0,regen:0,cd:[0,0,0]
  })));
  next(g);return g;
 }
 function outcome(g){if(!g.units.some(u=>u.hp>0&&!u.side))g.result='loss';else if(!g.units.some(u=>u.hp>0&&u.side))g.result='win';return !!g.result}
+function order(g){return g.units.filter(u=>u.hp>0).sort((a,b)=>base[b.k].init-base[a.k].init||a.tie-b.tie||a.id-b.id).map(u=>u.id)}
+function preview(g){const ids=[g.active,...g.queue].filter(id=>g.units[id].hp>0),round=order(g);while(round.length&&ids.length<6)ids.push(...round);return ids.slice(0,6)}
 function next(g){
  if(outcome(g))return;
  g.queue=g.queue.filter(id=>g.units[id].hp>0);
- if(!g.queue.length){g.round++;g.queue=g.units.filter(u=>u.hp>0).sort((a,b)=>base[b.k].init-base[a.k].init||a.tie-b.tie||a.id-b.id).map(u=>u.id)}
+ if(!g.queue.length){g.round++;g.queue=order(g)}
  const u=g.units[g.active=g.queue.shift()];
  if(u.round===g.round)return;
- u.round=g.round;u.action=u.move=true;u.waited=false;u.cd=u.cd.map(n=>Math.max(0,n-1));
+ u.round=g.round;
+ if(u.regen){const before=u.hp;u.hp=Math.min(base[u.k].hp,u.hp+base[u.k].hp*.15);u.regen--;g.events.push({type:'heal',id:u.id,pos:u.pos,n:u.hp-before})}
+ u.waited=false;u.cd=u.cd.map(n=>Math.max(0,n-1));
 }
 function end(g,wait=false){
  if(g.result)return false;
  const u=g.units[g.active];
- if(wait){if(u.waited||!u.action||!u.move||!g.queue.some(id=>g.units[id].hp))return false;
- u.waited=true;g.queue.push(u.id)}else{u.hidden=Math.max(0,u.hidden-1);u.locked=Math.max(0,u.locked-1)}
+ if(wait){if(u.waited)return false;
+ u.waited=true;g.events.push({type:'wait',id:u.id,pos:u.pos});g.queue.push(u.id)}else{u.hidden=Math.max(0,u.hidden-1);u.locked=Math.max(0,u.locked-1);u.boost=Math.max(0,u.boost-1)}
  next(g);return true;
 }
 function routes(g,u){
@@ -64,15 +71,22 @@ function routes(g,u){
 }
 function travel(g,u,path,type){if(!path.length)return;g.events.push({id:u.id,type,from:u.pos,path});u.pos=path.at(-1)}
 function step(g,u,p){
- if(g.result||g.active!==u.id||!u.move||u.pos===p)return false;
+ if(g.result||g.active!==u.id||!u.hp||u.pos===p)return false;
  const path=routes(g,u).get(p);if(!path)return false;
- travel(g,u,path,'move');u.move=false;return true;
+ travel(g,u,path,'move');return end(g);
 }
-function available(g,u,i){return !g.result&&g.active===u.id&&u.hp>0&&u.action&&(!i||(!u.locked&&!u.cd[i]&&!(u.k===0&&i===2&&u.shield)&&!(u.k===1&&i===1&&!u.move)))}
+function available(g,u,i){return !g.result&&g.active===u.id&&u.hp>0&&(!i||(!u.locked&&!u.cd[i]&&!(u.k===0&&i===2&&u.shield)))}
 function options(g,u,i){
  if(!available(g,u,i))return [];
  const s=skill(u,i),visible=enemies(g,u).filter(v=>!v.hidden);
- if(!i)return visible.filter(v=>distance(u.pos,v.pos)<=s.range&&sight(u.pos,v.pos)).map(v=>({p:v.pos}));
+ if(!i){
+   const paths=routes(g,u);
+   return visible.flatMap(v=>{
+     for(const [p,path] of paths)if(distance(p,v.pos)<=s.range&&sight(p,v.pos))return [{p:v.pos,path}];
+     return [];
+   });
+ }
+ if(u.k===4)return i===1?[{p:u.pos}]:g.units.filter(v=>v.hp>0&&v.side===u.side&&distance(u.pos,v.pos)<=3).map(v=>({p:v.pos}));
  if((u.k===0||u.k===1)&&i===2)return [{p:u.pos}];
  if(u.k===1){const paths=routes(g,u);return visible.flatMap(v=>neighbors[v.pos].filter(p=>paths.has(p)).map(p=>({p:v.pos,extra:p,path:paths.get(p)})))}
  if(u.k===2)return Array.from({length:size},(_,p)=>p).filter(p=>distance(u.pos,p)<=s.range&&(i===1||free(g,p))).map(p=>({p}));
@@ -80,7 +94,7 @@ function options(g,u,i){
  if(u.k===3&&i===2)return near.flatMap(v=>near.filter(w=>v!==w).map(w=>({p:v.pos,extra:w.pos})));
  return near.map(v=>({p:v.pos}));
 }
-function damage(u,v,m=1){return Math.round(base[u.k].atk*u.attackFactor*m*(1-Math.min(60,base[v.k].def)/100))}
+function damage(u,v,m=1){return Math.round(base[u.k].atk*(u.boost?1.25:1)*m*(1-Math.min(60,base[v.k].def)/100))}
 function hit(g,u,v,m){
  if(!v.hp)return;
  const d=damage(u,v,m),blocked=Math.min(v.shield,d);
@@ -91,36 +105,44 @@ function hit(g,u,v,m){
 function cleanse(u){u.locked=0}
 function cast(g,u,i,p,extra){
  const choice=options(g,u,i).find(o=>o.p===p&&o.extra===extra);if(!choice)return false;
- const v=spot(g,p),s=skill(u,i);u.action=false;u.cd[i]=s.cd;g.log.push(who(u)+' · '+s.name);
+ const v=spot(g,p),s=skill(u,i);u.cd[i]=s.cd;g.log.push(who(u)+' · '+s.name);
  if(!i||i===1&&u.k<=2)u.hidden=0;
- if(u.k===1&&i===1){travel(g,u,choice.path,'move');u.move=false}
+ if(choice.path)travel(g,u,choice.path,'move');
  g.events.push({type:'act',id:u.id,pos:u.pos,at:p});
  if(!i)hit(g,u,v,1);
  else if(u.k===0){if(i===1){hit(g,u,v,.9);hit(g,u,v,.9)}else u.shield=u.hp*.25}
  else if(u.k===1){if(i===1)hit(g,u,v,1+choice.path.length*.1);else u.hidden=2}
  else if(u.k===2){if(i===1){for(const enemy of enemies(g,u))if(distance(p,enemy.pos)<=1)hit(g,u,enemy,.8)}else travel(g,u,[p],'raid')}
+ else if(u.k===4){
+   if(i===1){for(const ally of g.units)if(ally!==u&&ally.side===u.side&&ally.hp>0&&distance(u.pos,ally.pos)<=2)ally.boost=2}
+   else{cleanse(v);v.regen=3}
+ }
  else if(i===1)v.locked=2;
  else{const w=spot(g,extra);[v.pos,w.pos]=[w.pos,v.pos]}
- outcome(g);return true;
+ end(g);return true;
 }
 function ai(g){
  const u=g.units[g.active],foes=enemies(g,u);
  const score=(i,o)=>{
  const v=spot(g,o.p);
- if(!i)return 20+damage(u,v)/v.hp;
+ if(!i)return 30+damage(u,v)/v.hp;
+ if(u.k===4){
+   if(i===1)return g.units.some(w=>w!==u&&w.side===u.side&&w.hp>0&&!w.boost&&distance(w.pos,u.pos)<=2)?38:0;
+   return v.locked||(!v.regen&&v.hp<base[v.k].hp*.8)?42:0;
+ }
  if(u.k===2&&i===1)return foes.filter(v=>distance(v.pos,o.p)<=1).length*27;
  if(u.k===2&&i===2)return 0;
  if(u.k===3&&i===2)return 1;
  if(u.k===1&&i===1)return 35+o.path.length;
- if(i===2)return u.move?0:5;
+ if(i===2)return u.k===0&&!u.shield?12:0;
  return 36;
  };
  const choices=[0,1,2].flatMap(i=>options(g,u,i).map(o=>({i,o,value:score(i,o)}))).sort((a,b)=>b.value-a.value);
  const best=choices[0];
  if(best&&best.value>1)return cast(g,u,best.i,best.o.p,best.o.extra);
- if(u.move){const seen=foes.filter(v=>!v.hidden);if(seen.length){
+ {const seen=foes.filter(v=>!v.hidden);if(seen.length){
  const gap=p=>Math.min(...seen.map(v=>distance(p,v.pos)));const p=[...routes(g,u).keys()].sort((a,b)=>gap(a)-gap(b))[0];if(gap(p)<gap(u.pos))return step(g,u,p)}}
  return end(g);
 }
-return {base,skills,skill,size,blocks,spot,distance,neighbors,sight,who,create,next,end,step,cast,available,options,routes,damage,cleanse,ai,outcome};
+return {preview,base,skills,skill,size,blocks,spot,distance,neighbors,sight,who,create,next,end,step,cast,available,options,routes,damage,cleanse,ai,outcome};
 })();
