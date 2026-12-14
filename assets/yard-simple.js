@@ -31,7 +31,7 @@ function sight(a,b){const A=cube(a),C=cube(b),d=distance(a,b);for(let n=1;n<d;n+
 const spot=(g,p)=>g.units.find(u=>u.hp>0&&u.pos===p);
 const free=(g,p)=>p>=0&&p<size&&!blocks.has(p)&&!spot(g,p);
 const enemies=(g,u)=>g.units.filter(v=>v.hp>0&&v.side!==u.side);
-const who=u=>(u.side?'Красные':'Синие')+' · '+base[u.k].name+' №'+(u.id+1);
+const who=u=>(u.side?'Противники':'Союзники')+' · '+base[u.k].name+' №'+(u.id+1);
 
 function create(teams,random=Math.random){
  const g={units:[],queue:[],round:0,log:[],events:[],result:null};

@@ -57,7 +57,7 @@ function paint(advance=false){
  const u=a(),turn=u.side?'Ход врага':'Твой ход';
  const portraits=E.preview(g).map((id,i)=>{
    const v=g.units[id],label=(v.side?'Противник':'Союзник')+' · '+E.base[v.k].name;
-   return '<span class="portrait '+(v.side?'enemy ':'')+(i===0?'current':'')+'" title="'+label+'" aria-label="'+label+'"><i class="bird-'+v.k+'"></i></span>';
+   return '<span class="sy-portrait '+(v.side?'enemy ':'')+(i===0?'current':'')+'" title="'+label+'" aria-label="'+label+'"><i class="bird-'+v.k+'"></i></span>';
  }).join('');
  const abilities=[1,2].map(i=>button(E.skill(u,i).name+(u.cd[i]?' · '+u.cd[i]+' х.':''),'select('+i+')',E.available(g,u,i)&&choicesFor(i))).join('');
  const pop=menu?abilities+button('Ждать','wait()',!u.waited):chosen!==null?
