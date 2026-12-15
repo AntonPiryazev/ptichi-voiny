@@ -66,14 +66,14 @@ const openHomeYard = (() => {
     frame(0);
     scene.addEventListener('close',()=>cancelAnimationFrame(id),{once:true});
   }
-  return function open(){
+  return function open(source="board"){
     if(document.querySelector('#home-yard'))return;
     const scene=document.createElement('dialog');
     scene.id='home-yard';
     scene.setAttribute('aria-label','Родной двор');
     scene.innerHTML=`<div class="home-field school-arena">
-      <button class="home-back" autofocus>‹ К доске</button>
-      <h2>Родной двор</h2>
+      <button class="home-back" autofocus>‹ ${source==="map"?"На карту":"К доске"}</button>
+      <h2><img src="assets/home-title.webp" alt="Родной двор"></h2>
       <dialog class="build-card" aria-labelledby="build-name"></dialog>
     </div>`;
     document.body.append(scene);
