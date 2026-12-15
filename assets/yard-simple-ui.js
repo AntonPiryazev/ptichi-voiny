@@ -3,7 +3,7 @@ const E=Yard,Q=s=>document.querySelector(s);
 let g=null,chosen=null,first=null,planned=null,inspected=null,busy=false,manual=false,test=false,speed=1,timer=0,rev=0,dev=false,edit=0,notice='',teams=null;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,Number(v)||0));
 const a=()=>g.units[g.active], human=()=>manual||!a().side, allowed=()=>g&&!g.result&&!busy&&human();
-const point=p=>({x:61+(p%15+Math.floor(p/15)%2*.5)*97,y:317+Math.floor(p/15)*48.6});
+const point=p=>({x:176+(p%15+Math.floor(p/15)%2*.5)*86,y:317+Math.floor(p/15)*48.6});
 
 function resetChoice(){chosen=first=planned=inspected=null;notice=''}
 function start(sandbox=false){
@@ -30,17 +30,35 @@ function hover(p){if(busy||!g)return;
 function markRain(p){Q('.sy-grid')?.querySelectorAll('[data-p]').forEach(n=>n.classList.toggle('rain-area',p!==null&&E.distance(a().pos,p)<=6&&E.distance(p,+n.dataset.p)<=1))}
 const number=n=>Number(n.toFixed(2));
 function birdUI(u){
- const p=point(u.pos),s=E.base[u.k],shield=u.shield?'<rect x="-32" y="-89" width="'+(64*u.shield/(s.hp*.25))+'" height="5" rx="2" fill="#82dcff"/>':'',tags=[u.shield?'Щит '+number(u.shield):'',u.hidden?'Скрыт':'',u.locked?'Замок '+u.locked:'',u.boost?'↑ '+u.boost:'',u.regen?'✚ '+u.regen:''].filter(Boolean).join(' · ');
- return '<g data-u="'+u.id+'" class="sy-unit '+(u.side?'foe':'ally')+'" transform="translate('+p.x+' '+p.y+')" onpointerenter="SchoolGame.hover('+u.pos+')" onclick="SchoolGame.pick('+u.pos+')"><title>'+E.who(u)+' · '+number(u.hp)+' / '+s.hp+' · '+tags+'</title><ellipse rx="39" ry="12" fill="#331b37" stroke="'+(a()===u?'#ffd645':u.side?'#ff755c':'#72dc94')+'" stroke-width="5"/><foreignObject x="-45" y="-86" width="90" height="84"><div xmlns="http://www.w3.org/1999/xhtml" style="opacity:'+(u.hidden?.5:1)+'" class="school-bird bird-'+u.k+'"></div></foreignObject><rect x="-33" y="-99" width="66" height="9" rx="4" fill="#2b1324"/><rect x="-32" y="-98" width="'+(64*u.hp/s.hp)+'" height="7" rx="3" fill="'+(u.side?'#fc765c':'#78e0a4')+'"/>'+shield+'<text y="-103">'+tags+'</text><text y="9">'+number(u.hp)+'</text></g>';
+ const p=point(u.pos),s=E.base[u.k],shield=u.shield?'<rect x="-32" y="-82" width="'+(64*u.shield/(s.hp*.25))+'" height="5" rx="2" fill="#82dcff"/>':'',tags=[u.shield?'Щит '+number(u.shield):'',u.hidden?'Скрыт':'',u.locked?'Замок '+u.locked:'',u.boost?'↑ '+u.boost:'',u.regen?'✚ '+u.regen:''].filter(Boolean).join(' · ');
+ return '<g data-u="'+u.id+'" class="sy-unit '+(u.side?'foe':'ally')+'" transform="translate('+p.x+' '+p.y+')" onpointerenter="SchoolGame.hover('+u.pos+')" onclick="SchoolGame.pick('+u.pos+')"><title>'+E.who(u)+' · '+number(u.hp)+' / '+s.hp+' · '+tags+'</title><ellipse rx="41" ry="10" fill="#21162688"/><foreignObject x="-54" y="-81" width="108" height="82"><div xmlns="http://www.w3.org/1999/xhtml" style="opacity:'+(u.hidden?.5:1)+'" class="school-bird bird-'+u.k+'"></div></foreignObject><rect x="-33" y="-93" width="66" height="9" rx="4" fill="#2b1324"/><rect x="-32" y="-92" width="'+(64*u.hp/s.hp)+'" height="7" rx="3" fill="'+(u.side?'#ff2939':'#00bdff')+'"/>'+shield+'<text y="-97">'+tags+'</text></g>';
+}
+// Source rectangles and silhouettes in the supplied 1536 × 864 artwork.
+const props=[
+ [39,142,99,'687 106 139 107','689 187 689 151 717 140 717 118 756 107 819 123 825 193 754 212'],
+ [65,144,114,'821 237 175 131','827 340 845 303 850 253 903 238 923 247 923 261 957 253 990 271 990 335 906 365 853 353'],
+ [98,150,110,'839 455 191 148','844 529 855 520 855 497 878 488 869 468 895 480 938 456 973 477 1024 493 1026 565 923 600 861 581'],
+ [124,83,74,'839 455 191 148','844 529 855 520 855 497 878 488 869 468 895 480 938 456 973 477 1024 493 1026 565 923 600 861 581']
+];
+function scenery(){
+ return props.map(([cell,w,h,box,shape])=>{
+  const {x,y}=point(cell);
+  return `<g pointer-events="none" transform="translate(${x+(cell===124?0:43)} ${y})">
+   <ellipse rx="${w*.54}" ry="16" cx="-10" fill="#25192870"/>
+   <svg x="${-w/2}" y="${18-h}" width="${w}" height="${h}" viewBox="${box}" preserveAspectRatio="none">
+    <clipPath id="prop${cell}"><polygon points="${shape}"/></clipPath>
+    <image href="assets/yard-atlas.jpg" width="1536" height="864" clip-path="url(#prop${cell})"/>
+   </svg></g>`;
+ }).join('');
 }
 function grid(){
  const path=legalPaths(),opts=chosen===null&&human()?E.options(g,a(),0):choices(),ts=new Set(opts.map(o=>o.p)),land=opts.filter(o=>o.p===first).map(o=>o.extra);let html='';
  for(let i=0;i<E.size;i++){
  const p=point(i),v=E.spot(g,i),block=E.blocks.has(i);
  const cl=v===a()?'active':land.includes(i)?'landing':ts.has(i)?'target':block?'blocked':path.has(i)&&human()?'reachable':'';
- html+='<g data-p="'+i+'" role="button" aria-label="'+(block?'Бетонная тумба':v?E.who(v):'Клетка '+(i+1))+'" tabindex="'+(human()&&(cl==='active'||cl==='target'||cl==='landing'||cl==='reachable')?0:-1)+'" class="sy-cell '+cl+'" transform="translate('+p.x+' '+p.y+')" onpointerenter="SchoolGame.hover('+i+')" onfocus="SchoolGame.hover('+i+')" onclick="SchoolGame.pick('+i+')" onkeydown="if(event.key===&quot;Enter&quot;){SchoolGame.pick('+i+')}"><polygon points="0,-32.4 48.5,-16.2 48.5,16.2 0,32.4 -48.5,16.2 -48.5,-16.2"/>'+(block?'<path d="M-32 10l5-31 45-6 13 9 2 28-48 7z" fill="#84606a" stroke="#311d32" stroke-width="4"/><path d="M-27-21l14 9 44-6M-13-12l-2 29" fill="none" stroke="#d19e88" stroke-width="3"/>':'')+'</g>';
+ html+='<g data-p="'+i+'" role="button" aria-label="'+(block?'Бетонная тумба':v?E.who(v):'Клетка '+(i+1))+'" tabindex="'+(human()&&(cl==='active'||cl==='target'||cl==='landing'||cl==='reachable')?0:-1)+'" class="sy-cell '+cl+'" transform="translate('+p.x+' '+p.y+')" onpointerenter="SchoolGame.hover('+i+')" onfocus="SchoolGame.hover('+i+')" onclick="SchoolGame.pick('+i+')" onkeydown="if(event.key===&quot;Enter&quot;){SchoolGame.pick('+i+')}"><polygon points="0,-32.4 43,-16.2 43,16.2 0,32.4 -43,16.2 -43,-16.2"/>'+'</g>';
  }
- return '<svg class="sy-grid" preserveAspectRatio="none" viewBox="0 200 1536 650" aria-label="Школьный двор: 15 на 11 клеток"><foreignObject width="1536" height="866" pointer-events="none"><div xmlns="http://www.w3.org/1999/xhtml" class="sy-backdrop"></div></foreignObject>'+html+'<g id="sy-route" pointer-events="none"></g>'+g.units.filter(u=>u.hp>0).sort((a,b)=>a.pos-b.pos).map(birdUI).join('')+'</svg>';
+ return '<svg class="sy-grid" preserveAspectRatio="none" viewBox="0 145 1536 710" aria-label="Школьный двор: 15 на 11 клеток">'+html+scenery()+'<g id="sy-route" pointer-events="none"></g>'+g.units.filter(u=>u.hp>0).sort((a,b)=>a.pos-b.pos).map(birdUI).join('')+'</svg>';
 }
 function button(label,command,ok=true){return '<button '+(!ok?'disabled ':'')+'onclick="SchoolGame.'+command+'">'+label+'</button>'}
 const summaries=[
@@ -79,13 +97,22 @@ function paint(advance=false){
    const v=g.units[id],label=(v.side?'Противник':'Союзник')+' · '+E.base[v.k].name;
    return '<span class="sy-portrait '+(v.side?'enemy ':'')+(i===0?'current':'')+'" title="'+label+'" aria-label="'+label+'"><i class="bird-'+v.k+'"></i></span>';
  }).join('');
- show('<section class="school-arena sy-arena"><div class="sy-top"><button class="yard-title" aria-label="Школьный двор, раунд '+g.round+'. Меню боя" onclick="SchoolGame.toolsMenu()"><span>Раунд '+g.round+'</span></button><div class="sy-queue '+(advance?'advance':'')+'" aria-label="Очередь ходов">'+portraits+'</div><div class="turn-banner '+(u.side?'hostile':'')+'" aria-label="'+turn+'">'+(u.side?'<b>Ход врага</b>':'')+'</div></div><div class="sy-scroll">'+grid()+'</div>'+panel(u)+(dev?'<aside class="sy-tools">'+button('Закрыть','toolsMenu()')+button('Отступить','leave()',!busy)+devHTML()+'</aside>':'')+'</section>');
+ show('<section class="school-arena sy-arena"><div class="sy-top"><div class="yard-logo" aria-label="Птичьи войны. Школьный двор"></div><div class="sy-queue '+(advance?'advance':'')+'" aria-label="Очередь ходов">'+portraits+'</div><div class="yard-turn '+(u.side?'hostile':'')+'" aria-label="'+turn+'">'+(u.side?'Ход врага':'')+'</div><div class="yard-nav"><span>Раунд '+g.round+'</span><button aria-label="Как играть" onclick="SchoolGame.help()">?</button><button aria-label="Меню боя" onclick="SchoolGame.toolsMenu()">⚙</button></div></div><div class="sy-scroll">'+grid()+'</div>'+panel(u)+(dev?'<aside class="sy-tools">'+button('Закрыть','toolsMenu()')+button('Отступить','leave()',!busy)+devHTML()+'</aside>':'')+'</section>');
  const board=Q(".sy-scroll");
  if(offset)board.scrollTo(...offset);
  if((advance||!offset)&&board.scrollWidth>board.clientWidth)board.scrollLeft=point(u.pos).x*board.scrollWidth/1536-board.clientWidth/2;
  if(u.k===2&&chosen===1&&first!==null)markRain(first);
 }
 function choicesFor(i){return E.options(g,a(),i).length>0}
+function help(){
+ if(busy||dev)return;
+ clearTimeout(timer);
+ const dialog=document.createElement('dialog');
+ dialog.className='yard-help';
+ dialog.innerHTML='<strong>Как играть</strong><p>Золотая клетка отмечает активную птицу. Слева показана очередь ходов.</p><p>Нажми на синюю клетку для движения или на красную цель для атаки. Для особого приёма выбери карточку внизу.</p><p>«Завершить ход» передаёт ход следующей птице.</p><form method="dialog"><button>К бою</button></form>';
+ dialog.onclose=()=>{dialog.remove();schedule()};
+ Q('.sy-arena').append(dialog);dialog.showModal();
+}
 function toolsMenu(){if(!busy){dev=!dev;paint();schedule()}}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&allowed()&&chosen!==null){e.preventDefault();cancel()}
@@ -289,5 +316,5 @@ async function replay(events,token){
  }
  await Promise.all(labels);
 }
-return {start,select,pick,confirm,cancel,toolsMenu,wait,hover,leave,fold,sandbox,team,reboot,switchAI,rate,inspectDev,setDev,clearCD};
+return {help,start,select,pick,confirm,cancel,toolsMenu,wait,hover,leave,fold,sandbox,team,reboot,switchAI,rate,inspectDev,setDev,clearCD};
 })();
