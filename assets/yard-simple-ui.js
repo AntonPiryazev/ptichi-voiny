@@ -1,11 +1,11 @@
 const SchoolGame=(()=>{
 const E=Yard,Q=s=>document.querySelector(s);
-let g=null,chosen=null,first=null,planned=null,inspected=null,busy=false,manual=false,test=false,speed=1,timer=0,rev=0,dev=false,edit=0,notice='',teams=null,menu=false;
+let g=null,chosen=null,first=null,planned=null,inspected=null,busy=false,manual=false,test=false,speed=1,timer=0,rev=0,dev=false,edit=0,notice='',teams=null;
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,Number(v)||0));
 const a=()=>g.units[g.active], human=()=>manual||!a().side, allowed=()=>g&&!g.result&&!busy&&human();
 const point=p=>({x:61+(p%15+Math.floor(p/15)%2*.5)*97,y:317+Math.floor(p/15)*48.6});
 
-function resetChoice(){chosen=first=planned=inspected=null;menu=false;notice=''}
+function resetChoice(){chosen=first=planned=inspected=null;notice=''}
 function start(sandbox=false){
  if(B)return;
  const left=S.lineup.filter(k=>Number.isInteger(k)&&E.base[k]);
@@ -40,52 +40,55 @@ function grid(){
  const cl=v===a()?'active':land.includes(i)?'landing':ts.has(i)?'target':block?'blocked':path.has(i)&&human()?'reachable':'';
  html+='<g data-p="'+i+'" role="button" aria-label="'+(block?'Бетонная тумба':v?E.who(v):'Клетка '+(i+1))+'" tabindex="'+(human()&&(cl==='active'||cl==='target'||cl==='landing'||cl==='reachable')?0:-1)+'" class="sy-cell '+cl+'" transform="translate('+p.x+' '+p.y+')" onpointerenter="SchoolGame.hover('+i+')" onfocus="SchoolGame.hover('+i+')" onclick="SchoolGame.pick('+i+')" onkeydown="if(event.key===&quot;Enter&quot;){SchoolGame.pick('+i+')}"><polygon points="0,-32.4 48.5,-16.2 48.5,16.2 0,32.4 -48.5,16.2 -48.5,-16.2"/>'+(block?'<path d="M-32 10l5-31 45-6 13 9 2 28-48 7z" fill="#84606a" stroke="#311d32" stroke-width="4"/><path d="M-27-21l14 9 44-6M-13-12l-2 29" fill="none" stroke="#d19e88" stroke-width="3"/>':'')+'</g>';
  }
- return '<svg class="sy-grid" viewBox="0 0 1536 866" aria-label="Школьный двор: 15 на 11 клеток"><foreignObject width="1536" height="866" pointer-events="none"><div xmlns="http://www.w3.org/1999/xhtml" class="sy-backdrop"></div></foreignObject>'+html+'<g id="sy-route" pointer-events="none"></g>'+g.units.filter(u=>u.hp>0).sort((a,b)=>a.pos-b.pos).map(birdUI).join('')+'</svg>';
+ return '<svg class="sy-grid" preserveAspectRatio="none" viewBox="0 200 1536 650" aria-label="Школьный двор: 15 на 11 клеток"><foreignObject width="1536" height="866" pointer-events="none"><div xmlns="http://www.w3.org/1999/xhtml" class="sy-backdrop"></div></foreignObject>'+html+'<g id="sy-route" pointer-events="none"></g>'+g.units.filter(u=>u.hp>0).sort((a,b)=>a.pos-b.pos).map(birdUI).join('')+'</svg>';
 }
 function button(label,command,ok=true){return '<button '+(!ok?'disabled ':'')+'onclick="SchoolGame.'+command+'">'+label+'</button>'}
-function positionMenu(){
- const pop=Q('.sy-popup'),arena=Q('.sy-arena'),bird=Q('[data-u="'+g?.active+'"]');
- if(!pop||!bird)return;
- const b=bird.getBoundingClientRect(),r=arena.getBoundingClientRect();
- if(chosen!==null){pop.style.left='4px';pop.style.top=(Q('.sy-top').offsetHeight+4)+'px';return}
- const center=b.left+b.width/2-r.left;
- const top=b.top-r.top, limit=Q('.sy-top').offsetHeight+3;
- const size=clamp(b.width*.57,34,58);
- pop.style.setProperty('--tile',size+'px');
- const w=pop.offsetWidth,h=pop.offsetHeight;
- const left=clamp(center-w/2,3,r.width-w-3);
- const rise=left===center-w/2 && b.width<size*1.35?size*.4:-3;
- const below=top-h+rise<limit && b.bottom+h<r.bottom;
- pop.classList.toggle('below',below);
- pop.style.left=left+'px';
- pop.style.top=clamp(below?b.bottom-r.top+3:top-h+rise,limit,r.height-h-3)+'px';
+const summaries=[
+ ['Два удара по одной цели. Каждый наносит 90% атаки.','Щит поглощает урон в размере 25% текущего здоровья.'],
+ ['Каждая клетка разгона даёт +10% к удару. Максимум +60%.','Скрыт до конца следующего хода или до своей атаки.'],
+ ['Урон по 7 клеткам — 80% атаки. Дальность — 6 клеток.','Перелёт через препятствия на расстояние до 6 клеток.'],
+ ['Блокирует способности соседнего врага на 2 хода.','Меняет местами двух врагов в радиусе 4 клеток.'],
+ ['Союзники в радиусе 2 клеток получают +25% к атаке на 2 хода.','Снимает вредные эффекты и лечит по 15% здоровья 3 хода.']
+];
+function panel(u){
+ const b=E.base[u.k], active=allowed()&&!dev;
+ const cards=[1,2].map(i=>{
+   const skill=E.skill(u,i),selected=i===chosen;
+   const reason=u.locked?'Блокировка · '+u.locked:u.cd[i]?'Откат · '+u.cd[i]:
+     u.k===0&&i===2&&u.shield?'Щит активен':!E.options(g,u,i).length?'Нет цели':'';
+   return `<button class="sy-card move-${i}" aria-pressed="${selected}" title="${skill.text}"
+     ${active&&!reason?'':'disabled'} onclick="SchoolGame.${selected?'cancel()':'select('+i+')'}">
+     <i class="sy-art bird-${u.k}"></i>${reason?'<em>'+reason+'</em>':''}
+     <strong>${skill.name}</strong><span>${summaries[u.k][i-1]}</span></button>`;
+ }).join('');
+ const aim=u.k===3&&chosen===2?(first===null?'Выбери первого врага':'Выбери второго врага'):
+   u.k===1&&first!==null?'Выбери клетку разгона':u.k===2?(chosen===2?'Куда летим?':first===null?'Выбери область':'Ударить здесь?'):'Выбери цель';
+ const controls=chosen===null?button(human()?'Завершить<br>ход':'Ход врага','wait()',active):
+   '<small>'+aim+'</small>'+(u.k===2&&chosen===1&&first!==null?button('Ударить','confirm()',active):'')+button('Отмена','cancel()',active);
+ return `<footer class="sy-panel" aria-label="Действия птицы">
+   <div class="sy-hero"><i class="school-bird bird-${u.k}"></i><div>
+   <strong>${b.name}</strong><b>${b.role}</b>
+   <span>${number(u.hp)} / ${b.hp}</span><div class="sy-health"><div style="width:${100*u.hp/b.hp}%"></div></div>
+   </div></div>${cards}<div class="sy-end" aria-live="polite">${controls}</div></footer>`;
 }
-window.addEventListener('resize',positionMenu);
 function paint(advance=false){
  if(!g)return;
+ const previous=Q(".sy-scroll"),offset=previous?[previous.scrollLeft,previous.scrollTop]:null;
  const u=a(),turn=u.side?'Ход врага':'Твой ход';
  const portraits=E.preview(g).map((id,i)=>{
    const v=g.units[id],label=(v.side?'Противник':'Союзник')+' · '+E.base[v.k].name;
    return '<span class="sy-portrait '+(v.side?'enemy ':'')+(i===0?'current':'')+'" title="'+label+'" aria-label="'+label+'"><i class="bird-'+v.k+'"></i></span>';
  }).join('');
- const tiles=[1,2].map(i=>{
-   const name=E.skill(u,i).name,cd=u.cd[i];
-   const label=name+(cd?' · '+cd+' х.':'');
-   const disabled=!E.available(g,u,i)||!choicesFor(i);
-   const art=u.k===0?' pigeon-skill-'+i:'';
-   const content=u.k===0?'':'<span>'+name+'</span>';
-   return '<button class="skill-'+i+art+'" title="'+label+'" aria-label="'+label+'" '+(disabled?'disabled ':'')+'onclick="SchoolGame.select('+i+')">'+content+(cd?'<b>'+cd+'</b>':'')+'</button>';
- }).join('')+'<button class="end-turn" title="Завершить ход" aria-label="Завершить ход" onclick="SchoolGame.wait()"></button>';
- const pop=menu?tiles:chosen!==null?
-   '<strong>'+E.skill(u,chosen).name+'</strong><small>'+(u.k===3&&chosen===2?(first===null?'Выбери первого противника':'Выбери второго противника'):u.k===1&&chosen===1&&first!==null?'Выбери клетку для разгона':u.k===2&&chosen===1?'Выбери область удара':'Выбери цель')+'</small>'+
-   (u.k===2&&chosen===1&&first!==null?button('Ударить','confirm()'):'')+button('Отмена','cancel()'):'';
- show('<section class="school-arena sy-arena"><div class="sy-top"><button class="yard-title" aria-label="Школьный двор, раунд '+g.round+'. Меню боя" onclick="SchoolGame.toolsMenu()"><span>Раунд '+g.round+'</span></button><div class="sy-queue '+(advance?'advance':'')+'" aria-label="Очередь ходов">'+portraits+'</div><div class="turn-banner '+(u.side?'hostile':'')+'" aria-label="'+turn+'">'+(u.side?'<b>Ход врага</b>':'')+'</div></div><div class="sy-scroll">'+grid()+'</div>'+(pop?'<div class="sy-popup '+(menu?'sy-tiles':'')+'">'+pop+'</div>':'')+(dev?'<aside class="sy-tools">'+button('Закрыть','toolsMenu()')+button('Отступить','leave()',!busy)+devHTML()+'</aside>':'')+'</section>');
- positionMenu();if(u.k===2&&chosen===1&&first!==null)markRain(first);
+ show('<section class="school-arena sy-arena"><div class="sy-top"><button class="yard-title" aria-label="Школьный двор, раунд '+g.round+'. Меню боя" onclick="SchoolGame.toolsMenu()"><span>Раунд '+g.round+'</span></button><div class="sy-queue '+(advance?'advance':'')+'" aria-label="Очередь ходов">'+portraits+'</div><div class="turn-banner '+(u.side?'hostile':'')+'" aria-label="'+turn+'">'+(u.side?'<b>Ход врага</b>':'')+'</div></div><div class="sy-scroll">'+grid()+'</div>'+panel(u)+(dev?'<aside class="sy-tools">'+button('Закрыть','toolsMenu()')+button('Отступить','leave()',!busy)+devHTML()+'</aside>':'')+'</section>');
+ const board=Q(".sy-scroll");
+ if(offset)board.scrollTo(...offset);
+ if((advance||!offset)&&board.scrollWidth>board.clientWidth)board.scrollLeft=point(u.pos).x*board.scrollWidth/1536-board.clientWidth/2;
+ if(u.k===2&&chosen===1&&first!==null)markRain(first);
 }
 function choicesFor(i){return E.options(g,a(),i).length>0}
 function toolsMenu(){if(!busy){dev=!dev;paint();schedule()}}
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&allowed()&&(menu||chosen!==null)){e.preventDefault();cancel()}
+ if(e.key==='Escape'&&allowed()&&chosen!==null){e.preventDefault();cancel()}
 });
 function select(i){
  if(!allowed()||!E.available(g,a(),i))return;
@@ -93,12 +96,12 @@ function select(i){
  if((a().k<=1&&i===2)||(a().k===4&&i===1)){run(()=>E.cast(g,a(),i,a().pos));return}
  paint();
 }
-function cancel(){if(allowed()){const reopen=chosen!==null||!!a().walked;resetChoice();menu=reopen;paint()}}
+function cancel(){if(allowed()){resetChoice();paint()}}
 function pick(p){
  if(!allowed()||dev)return;
  const u=a();
  if(chosen===null){
-   if(p===u.pos){menu=!menu;paint();return}
+   if(p===u.pos)return;
    if(E.spot(g,p))run(()=>E.cast(g,u,0,p));
    else run(()=>E.step(g,u,p));
    return;
@@ -137,14 +140,14 @@ function schedule(){
  timer=setTimeout(()=>{if(g&&!busy&&!human())run(()=>{E.ai(g);return true})},Math.max(120,500/speed));
 }
 
-function settle(advance=false){if(E.outcome(g)){wrap(g.result);return}resetChoice();menu=human()&&!!a().walked;paint(advance&&!a().walked);schedule()}
+function settle(advance=false){if(E.outcome(g)){wrap(g.result);return}resetChoice();paint(advance&&!a().walked);schedule()}
 async function run(command){
  if(busy||!g)return;const token=rev,old=g;busy=true;clearTimeout(timer);
  let success=false;
  try{
    success=command()!==false;
    if(success){
-     Q('.sy-popup')?.remove();
+     Q('.sy-panel')?.setAttribute('inert','');
      Q('.sy-arena')?.setAttribute('aria-busy','true');
      lines([]);await replay(g.events.splice(0),token);
    }
