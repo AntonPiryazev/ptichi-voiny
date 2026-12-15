@@ -95,15 +95,45 @@ function panel(u){
    <span>${number(u.hp)} / ${b.hp}</span><div class="sy-health"><div style="width:${100*u.hp/b.hp}%"></div></div>
    </div></div>${cards}<div class="sy-end" aria-live="polite">${controls}</div></footer>`;
 }
+// Match occurrences in order: a short roster can appear several times in six slots.
+function scrollQueue(previous){
+ const track=Q('.sy-line'),slots=[...track.children];
+ if(!previous.length||slots.length<2||!track.animate||document.body.classList.contains('still')||
+    matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const step=slots[1].offsetTop-slots[0].offsetTop;
+ const timing={duration:380,easing:'cubic-bezier(.35,0,.2,1)'};
+ const slide=y=>({translate:'0 '+y+'px'});
+ let next=0;
+ previous.forEach((old,i)=>{
+   const slot=slots[next];
+   if(i>0&&slot&&slot.dataset.id===old.dataset.id){
+     const from=slide((i-next)*step);
+     if(!next)Object.assign(from,{scale:1,outlineColor:'transparent',boxShadow:'none'});
+     slot.animate([from,slide(0)],timing);
+     next++;
+   }else{
+     // The outgoing leader and any defeated birds leave without taking up a slot.
+     old.setAttribute('aria-hidden','true');
+     Object.assign(old.style,{position:'absolute',top:slots[i].offsetTop+'px',height:slots[i].offsetHeight+'px'});
+     track.append(old);
+     const exit=old.animate([slide(0),{...slide(-step),opacity:0,scale:1}],timing);
+     exit.onfinish=exit.oncancel=()=>old.remove();
+   }
+ });
+ const distance=(slots.length-next)*step;
+ for(const slot of slots.slice(next))slot.animate([slide(distance),slide(0)],timing);
+}
 function paint(advance=false){
+ const oldSlots=advance?[...document.querySelectorAll(".sy-line > :not([aria-hidden])")]:[];
  if(!g)return;
  const previous=Q(".sy-scroll"),offset=previous?[previous.scrollLeft,previous.scrollTop]:null;
  const u=a(),turn=u.side?'Ход врага':'Твой ход';
  const portraits=E.preview(g).map((id,i)=>{
    const v=g.units[id],label=(v.side?'Противник':'Союзник')+' · '+E.base[v.k].name;
-   return '<span class="sy-portrait '+(v.side?'enemy ':'')+(i===0?'current':'')+'" title="'+label+'" aria-label="'+label+'"><i class="bird-'+v.k+'"></i></span>';
+   return '<span data-id="'+id+'" class="sy-portrait '+(v.side?'enemy ':'')+(i===0?'current':'')+'" title="'+label+'" aria-label="'+label+'"><i class="bird-'+v.k+'"></i></span>';
  }).join('');
- show('<section class="school-arena sy-arena"><div class="sy-top"><div class="yard-logo" aria-label="Птичьи войны. Школьный двор"></div><div class="sy-queue '+(advance?'advance':'')+'" aria-label="Очередь ходов">'+portraits+'</div><div class="yard-turn '+(u.side?'hostile':'')+'" aria-label="'+turn+'"></div><div class="yard-nav"><span>Раунд '+g.round+'</span><button aria-label="Как играть" onclick="SchoolGame.help()">?</button><button aria-label="Меню боя" onclick="SchoolGame.toolsMenu()">⚙</button></div></div><div class="sy-scroll">'+grid()+'</div>'+panel(u)+(dev?'<aside class="sy-tools">'+button('Закрыть','toolsMenu()')+button('Отступить','leave()',!busy)+devHTML()+'</aside>':'')+'</section>');
+ show('<section class="school-arena sy-arena"><div class="sy-top"><div class="yard-logo" aria-label="Птичьи войны. Школьный двор"></div><div class="sy-queue" aria-label="Очередь ходов"><div class="sy-line">'+portraits+'</div></div><div class="yard-turn '+(u.side?'hostile':'')+'" aria-label="'+turn+'"></div><div class="yard-nav"><span>Раунд '+g.round+'</span><button aria-label="Как играть" onclick="SchoolGame.help()">?</button><button aria-label="Меню боя" onclick="SchoolGame.toolsMenu()">⚙</button></div></div><div class="sy-scroll">'+grid()+'</div>'+panel(u)+(dev?'<aside class="sy-tools">'+button('Закрыть','toolsMenu()')+button('Отступить','leave()',!busy)+devHTML()+'</aside>':'')+'</section>');
+ if(advance)scrollQueue(oldSlots);
  const board=Q(".sy-scroll");
  if(offset)board.scrollTo(...offset);
  if((advance||!offset)&&board.scrollWidth>board.clientWidth)board.scrollLeft=point(u.pos).x*board.scrollWidth/1536-board.clientWidth/2;
@@ -173,9 +203,9 @@ function schedule(){
  timer=setTimeout(()=>{if(g&&!busy&&!human())run(()=>{E.ai(g);return true})},Math.max(120,500/speed));
 }
 
-function settle(advance=false){if(E.outcome(g)){wrap(g.result);return}resetChoice();paint(advance&&!a().walked);schedule()}
+function settle(advance=false){if(E.outcome(g)){wrap(g.result);return}resetChoice();paint(advance);schedule()}
 async function run(command){
- if(busy||!g)return;const token=rev,old=g;busy=true;clearTimeout(timer);
+ if(busy||!g)return;const token=rev,old=g,actor=g.active,round=g.round;busy=true;clearTimeout(timer);
  let success=false;
  try{
    success=command()!==false;
@@ -184,7 +214,7 @@ async function run(command){
      Q('.sy-arena')?.setAttribute('aria-busy','true');
      lines([]);await replay(g.events.splice(0),token);
    }
- }finally{if(g===old&&token===rev){busy=false;if(success)settle(true);else schedule()}}
+ }finally{if(g===old&&token===rev){busy=false;if(success)settle(actor!==g.active||round!==g.round);else schedule()}}
 }
 // Effects live in board coordinates. The engine has already resolved the turn.
 async function replay(events,token){
