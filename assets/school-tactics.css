@@ -37,27 +37,65 @@
 .sy-backdrop{width:100%;height:100%;background:var(--yard) center/100% 100% no-repeat}
 .sy-cell.reachable polygon{fill:#4db8e562;stroke:#8ce5ff}
 .sy-top .yard-title span{top:6%;left:18%;right:5%;height:21%;display:grid;align-items:center;padding:0;background:#241321}
-/* Дуга действий. Обе способности голубя используют один исходный лист. */
-.sy-arena .sy-tiles{
-  width:calc(3.4 * var(--tile));height:calc(2 * var(--tile));max-width:none;
-  padding:0;border:none;background:none;box-shadow:none;pointer-events:none;
-  filter:drop-shadow(0 2px 2px #1a0e20) drop-shadow(0 0 2px #ffc44d)
+/* Панель действий школьного двора */
+.sy-arena.school-arena{grid-template-rows:auto minmax(0,1fr) clamp(106px,min(15vw,27dvh),285px)}
+.sy-arena .sy-scroll{background:#402634}
+.sy-panel,.sy-panel *{box-sizing:border-box}
+.sy-panel{position:relative;display:grid;grid-template-columns:27fr 25fr 25fr 18fr;gap:1.55%;padding:.4em 1.4% .55em 0;align-items:stretch;border-top:.25em solid white;box-shadow:0 -4px #130e19;background:radial-gradient(#08071299 20%,transparent 23%) 0 0/.43em .43em,linear-gradient(155deg,#9624bf,#24172c 31%,#1d1223 77%,#aa28c6);font:700 clamp(10px,min(1.23vw,2.25dvh),26px)/1.14 Arial,sans-serif;color:white}
+.sy-panel button,.sy-panel strong,.sy-hero b{font:italic 1000 1.27em/1.05 Arial,sans-serif;letter-spacing:-.04em;color:#100b13;text-transform:uppercase}
+.sy-panel button{cursor:pointer;min-height:0;min-width:0;padding:0;border:.16em solid #100c14;outline:.12em solid white;border-radius:.7em;box-shadow:0 .32em #0e0812;transform:skew(-8deg)}
+.sy-panel button:enabled:is(:hover,:focus-visible),.sy-panel button[aria-pressed=true]{outline-color:#ffdc29;filter:brightness(1.18);box-shadow:0 0 .65em #ffbf11}
+.sy-panel button:disabled{cursor:default;opacity:1}
+.sy-panel strong,.sy-hero b{display:block;background:#fff2d6;clip-path:polygon(0 10%,5% 11%,4% 4%,95% 0,100% 10%,97% 29%,100% 87%,96% 87%,98% 97%,3% 100%,0 87%,2% 63%);padding:.26em .6em;transform:rotate(-2deg)}
+.sy-hero{position:relative;display:flex;align-items:center;text-align:center;padding-left:55%;background:repeating-conic-gradient(from 25deg at 20% 70%,#ffc70e 0 6deg,transparent 7deg 17deg) left/60% 100% no-repeat}
+.sy-hero .school-bird{position:absolute;inset:-16% auto 0 -7%;width:63%;height:122%;background-size:cover;background-position:76% top;filter:drop-shadow(2px 0 white) drop-shadow(-2px -2px white) drop-shadow(0 0 3px black)}
+.sy-hero>div{width:100%;position:relative}
+.sy-hero strong{font-size:1.5em;text-transform:none;padding-inline:.1em}
+.sy-hero b{background:#ffcd00;width:max-content;max-width:100%;font-size:1.03em;text-transform:none}
+.sy-hero span{display:block;margin-top:.7em;font:bold italic 1.13em Arial;text-shadow:1px 2px black}
+.sy-health{height:1.35em;background:#110d18;border:.18em solid #110d18;border-radius:.45em;position:relative}
+.sy-health div{height:100%;border-radius:.3em;background:linear-gradient(#cdff9c,#4ff122 35%,#18ad05)}
+.sy-health:before{content:'♥';position:absolute;left:-.35em;top:-.32em;color:#ff2344;-webkit-text-stroke:.06em #160915;font:900 2.2em Arial}
+.sy-panel .sy-card{--ink:#ee2536;position:relative;overflow:hidden;background:#251924;box-shadow:inset 0 0 0 .15em var(--ink),0 .32em #110c14;font:inherit;letter-spacing:normal;text-transform:none;color:white;text-align:left;display:grid;grid-template-rows:39% 23% 38%;isolation:isolate}
+.sy-panel .move-2{--ink:#00bafa}
+.sy-card:before,.sy-art{position:absolute;inset:0 0 44%;z-index:-1}
+.sy-card:before{background:repeating-conic-gradient(from 70deg at 48% 72%,transparent 0 7deg,#fff9 8deg,transparent 10deg 17deg),radial-gradient(ellipse at 48% 72%,white,var(--ink) 49%,#180f2a)}
+.sy-card .sy-art{background-size:55% auto;background-position:32% 12%;background-repeat:no-repeat;filter:drop-shadow(2px 0 white) drop-shadow(-2px -1px white)}
+.sy-card:before{content:''}
+.sy-card .bird-0{background-image:url(pigeon-skills.jpg);background-size:152% auto;background-position:0 47%;clip-path:polygon(14% 0,58% 0,70% 29%,70% 100%,12% 100%,12% 12%);mix-blend-mode:normal;filter:none}
+.move-2 .bird-0{background-position:100% 49%;clip-path:polygon(42% 0,86% 0,88% 12%,88% 100%,30% 100%,30% 29%)}
+.sy-card strong{grid-row:2;place-self:center;font-size:1.19em;white-space:nowrap;transform:skew(8deg) rotate(-2deg)}
+.sy-card span{grid-row:3;align-self:center;transform:skew(8deg);padding:0 5%;font-weight:600}
+.sy-card em{position:absolute;right:2%;top:4%;padding:.25em .48em;background:#140c1cee;border-radius:.35em;color:#ffe098;font-size:.9em}
+.sy-card:disabled:before,.sy-card:disabled i{filter:saturate(.6) brightness(.78)}
+.sy-end{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.45em;text-align:center}
+.sy-end button{background:linear-gradient(165deg,#fff885,#ffd100 45%,#ffb500);box-shadow:inset 0 0 0 .09em #fff899,0 .28em #120915;width:95%;height:51%;transform:skew(-8deg) rotate(-2deg);font-size:1.38em}
+.sy-end button:only-child{height:60%;font-size:1.72em}
+.sy-end small{font-size:1em}
+.sy-end button:disabled{background:#d4a686}
+@media(max-width:700px) and (orientation:portrait){
+.sy-arena.school-arena{grid-template-rows:auto minmax(0,1fr) min(39dvh,310px)}
+.sy-panel{grid-template-columns:1fr 1fr;grid-template-rows:35% 62%;gap:3% 5%;padding:6px 4% 10px;font-size:clamp(10px,2.95vw,15px)}
+.sy-hero{padding-left:45%}.sy-hero .school-bird{width:52%;height:112%;top:-10%}.sy-hero span{margin-top:0}.sy-hero strong{font-size:1.2em}
+.sy-end{grid-area:1/2;gap:4px}.sy-end button:only-child{font-size:1.35em;height:80%}
+.sy-card strong{font-size:1em}.sy-card span{font-size:.96em}
+.sy-arena .sy-scroll{overflow:auto}.sy-arena .sy-grid{width:max(760px,119dvh);height:100%;min-height:350px}
 }
-.sy-arena .sy-tiles button{
-  position:absolute;bottom:0;width:var(--tile);height:calc(1.16 * var(--tile));
-  display:grid;place-items:center;pointer-events:auto;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
-  border:0;border-radius:0;box-shadow:none;margin:0;padding:0;min-height:0;
-  background:#273963 center/cover no-repeat;color:#fff4d6;line-height:1.04;
-  font-size:clamp(10px,1vw,13px);text-shadow:0 1px 2px black
+.sy-card.move-2 .sy-art:not(.bird-0){transform:scaleX(-1);background-position:22% 15%}
+@media(min-aspect-ratio:17/10){
+.sy-arena .sy-top{padding:1px 1%}
+.sy-top .yard-title,.sy-top .turn-banner{height:10dvh;max-width:38dvh}
+.sy-queue .sy-portrait{height:9dvh;width:9dvh}
 }
-.sy-tiles button.skill-1{left:50%;top:0;translate:-50% 0;background-color:#9c3122}
-.sy-tiles button.skill-2{left:0}
-.sy-tiles button.end-turn{right:0;background-image:url(end-turn.jpg);background-size:121% 102%;background-position:50% 34%}
-.sy-tiles button.pigeon-skill-1,.sy-tiles button.pigeon-skill-2{background-image:url(pigeon-skills.jpg);background-size:248% 107%;background-position:9.6% 47%}
-.sy-tiles button.pigeon-skill-2{background-position:90.4% 47%}
-.sy-tiles.below button{top:0;bottom:auto}
-.sy-tiles.below button.skill-1{top:auto;bottom:0}
-.sy-tiles button:disabled{opacity:1;filter:brightness(.65) saturate(.65);cursor:default}
-.sy-tiles button:enabled:is(:hover,:focus-visible){filter:brightness(1.25);transform:scale(1.08)}
-.sy-tiles button b{position:absolute;background:#23172bee;border-radius:50%;padding:3px 6px;font-size:16px}
-.sy-arena .sy-tiles button:has(span){width:calc(1.35 * var(--tile));clip-path:none;border:2px solid #ffe6af;border-radius:9px;height:var(--tile);overflow-wrap:anywhere;font-size:calc(var(--tile)*.23)}
+.sy-arena .sy-hero .school-bird.bird-4{--finch-size:195% auto;--finch-position:63% 8%}
+.sy-card .sy-art.bird-4{mask:url(bullfinch-silhouette.svg) 32% 12%/85% auto no-repeat;background-size:85% auto}
+.sy-card.move-2 .sy-art.bird-4{mask-position:22% 15%}
+.sy-arena .sy-scroll{container-type:size}
+.sy-arena .sy-grid{max-width:290cqh;max-height:53cqw}
+@media(min-width:701px) and (max-aspect-ratio:4/3){
+.sy-arena .sy-scroll{display:grid;align-items:center;overflow:auto}
+.sy-arena .sy-grid{min-height:320px}
+}
+@media(max-width:700px) and (orientation:portrait){
+.sy-arena .sy-grid{max-height:none;max-width:none}
+}
