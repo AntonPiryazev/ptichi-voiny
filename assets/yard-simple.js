@@ -52,35 +52,35 @@ function next(g){
  if(u.round===g.round)return;
  u.round=g.round;
  if(u.regen){const before=u.hp;u.hp=Math.min(base[u.k].hp,u.hp+base[u.k].hp*.15);u.regen--;g.events.push({type:'heal',id:u.id,pos:u.pos,n:u.hp-before})}
- u.waited=false;u.cd=u.cd.map(n=>Math.max(0,n-1));
+ u.walked=0;u.cd=u.cd.map(n=>Math.max(0,n-1));
 }
 function end(g,wait=false){
  if(g.result)return false;
  const u=g.units[g.active];
- if(wait){if(u.waited)return false;
- u.waited=true;g.events.push({type:'wait',id:u.id,pos:u.pos});g.queue.push(u.id)}else{u.hidden=Math.max(0,u.hidden-1);u.locked=Math.max(0,u.locked-1);u.boost=Math.max(0,u.boost-1)}
+ if(wait)g.events.push({type:'wait',id:u.id,pos:u.pos});
+ u.hidden=Math.max(0,u.hidden-1);u.locked=Math.max(0,u.locked-1);u.boost=Math.max(0,u.boost-1);
  next(g);return true;
 }
-function routes(g,u){
+function routes(g,u,limit=base[u.k].move){
  const paths=new Map([[u.pos,[]]]);
  for(const [p,path] of paths){
-   if(path.length===base[u.k].move)continue;
+   if(path.length>=limit)continue;
    for(const n of neighbors[p])if(free(g,n)&&!paths.has(n))paths.set(n,[...path,n]);
  }
  return paths;
 }
 function travel(g,u,path,type){if(!path.length)return;g.events.push({id:u.id,type,from:u.pos,path});u.pos=path.at(-1)}
 function step(g,u,p){
- if(g.result||g.active!==u.id||!u.hp||u.pos===p)return false;
+ if(g.result||g.active!==u.id||!u.hp||u.walked||u.pos===p)return false;
  const path=routes(g,u).get(p);if(!path)return false;
- travel(g,u,path,'move');return end(g);
+ travel(g,u,path,'move');u.walked=path.length;return true;
 }
 function available(g,u,i){return !g.result&&g.active===u.id&&u.hp>0&&(!i||(!u.locked&&!u.cd[i]&&!(u.k===0&&i===2&&u.shield)))}
 function options(g,u,i){
  if(!available(g,u,i))return [];
  const s=skill(u,i),visible=enemies(g,u).filter(v=>!v.hidden);
  if(!i){
-   const paths=routes(g,u);
+   const paths=routes(g,u,u.walked?0:base[u.k].move);
    return visible.flatMap(v=>{
      for(const [p,path] of paths)if(distance(p,v.pos)<=s.range&&sight(p,v.pos))return [{p:v.pos,path}];
      return [];
@@ -88,7 +88,7 @@ function options(g,u,i){
  }
  if(u.k===4)return i===1?[{p:u.pos}]:g.units.filter(v=>v.hp>0&&v.side===u.side&&distance(u.pos,v.pos)<=3).map(v=>({p:v.pos}));
  if((u.k===0||u.k===1)&&i===2)return [{p:u.pos}];
- if(u.k===1){const paths=routes(g,u);return visible.flatMap(v=>neighbors[v.pos].filter(p=>paths.has(p)).map(p=>({p:v.pos,extra:p,path:paths.get(p)})))}
+ if(u.k===1){const paths=routes(g,u,6-(u.walked||0));return visible.flatMap(v=>neighbors[v.pos].filter(p=>paths.has(p)).map(p=>({p:v.pos,extra:p,path:paths.get(p)})))}
  if(u.k===2)return Array.from({length:size},(_,p)=>p).filter(p=>distance(u.pos,p)<=s.range&&(i===1||free(g,p))).map(p=>({p}));
  const near=visible.filter(v=>distance(u.pos,v.pos)<=s.range);
  if(u.k===3&&i===2)return near.flatMap(v=>near.filter(w=>v!==w).map(w=>({p:v.pos,extra:w.pos})));
@@ -111,7 +111,7 @@ function cast(g,u,i,p,extra){
  g.events.push({type:'act',id:u.id,pos:u.pos,at:p});
  if(!i)hit(g,u,v,1);
  else if(u.k===0){if(i===1){hit(g,u,v,.9);hit(g,u,v,.9)}else u.shield=u.hp*.25}
- else if(u.k===1){if(i===1)hit(g,u,v,1+choice.path.length*.1);else u.hidden=2}
+ else if(u.k===1){if(i===1)hit(g,u,v,1+((u.walked||0)+choice.path.length)*.1);else u.hidden=2}
  else if(u.k===2){if(i===1){for(const enemy of enemies(g,u))if(distance(p,enemy.pos)<=1)hit(g,u,enemy,.8)}else travel(g,u,[p],'raid')}
  else if(u.k===4){
    if(i===1){for(const ally of g.units)if(ally!==u&&ally.side===u.side&&ally.hp>0&&distance(u.pos,ally.pos)<=2)ally.boost=2}
@@ -140,7 +140,7 @@ function ai(g){
  const choices=[0,1,2].flatMap(i=>options(g,u,i).map(o=>({i,o,value:score(i,o)}))).sort((a,b)=>b.value-a.value);
  const best=choices[0];
  if(best&&best.value>1)return cast(g,u,best.i,best.o.p,best.o.extra);
- {const seen=foes.filter(v=>!v.hidden);if(seen.length){
+ {const seen=foes.filter(v=>!v.hidden);if(!u.walked&&seen.length){
  const gap=p=>Math.min(...seen.map(v=>distance(p,v.pos)));const p=[...routes(g,u).keys()].sort((a,b)=>gap(a)-gap(b))[0];if(gap(p)<gap(u.pos))return step(g,u,p)}}
  return end(g);
 }

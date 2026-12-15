@@ -37,3 +37,6 @@
 .sy-backdrop{width:100%;height:100%;background:var(--yard) center/100% 100% no-repeat}
 .sy-cell.reachable polygon{fill:#4db8e562;stroke:#8ce5ff}
 .sy-top .yard-title span{top:6%;left:18%;right:5%;height:21%;display:grid;align-items:center;padding:0;background:#241321}
+.sy-arena .sy-tiles{grid-template-columns:repeat(2,minmax(0,1fr));width:clamp(120px,13vw,164px);max-width:48vw;gap:3px;padding:4px}
+.sy-tiles button{display:grid;align-content:center;justify-items:center;gap:2px;min-height:44px;padding:3px;line-height:1.04;font-size:clamp(10px,1vw,13px)}
+.sy-tiles button b{font:bold 17px/1 system-ui;color:#5a263b}

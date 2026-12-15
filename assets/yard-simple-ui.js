@@ -15,7 +15,7 @@ function start(sandbox=false){
 function restart(sandbox=true){clearTimeout(timer);rev++;busy=false;test=sandbox;edit=0;g=E.create(teams);B={schoolTactics:true};resetChoice();paint();schedule()}
 function wrap(result){clearTimeout(timer);if(result==='win'&&!test&&!S.own.includes(selected)){S.own.push(selected);S.money+=reward(selected);save()}
  g=B=null;busy=false;render();show(xbtn+'<h2>'+(result==='win'?'Победа в школьном дворе':result==='loss'?'Двор удержал соперник':'Стая отступила')+'</h2><button class="yellow" onclick="closeD()">На карту</button>')}
-function legalPaths(){return chosen===null&&human()?E.routes(g,a()):new Map()}
+function legalPaths(){return chosen===null&&!a().walked&&human()?E.routes(g,a()):new Map()}
 function choices(){return chosen===null?[]:E.options(g,a(),chosen)}
 function lines(path){
  const group=Q('#sy-route');if(!group)return;
@@ -48,7 +48,7 @@ function positionMenu(){
  if(!pop||!bird)return;
  const b=bird.getBoundingClientRect(),r=arena.getBoundingClientRect();
  if(chosen!==null){pop.style.left='4px';pop.style.top=(Q('.sy-top').offsetHeight+4)+'px';return}
- pop.style.left=clamp(b.right-r.left+4,4,r.width-pop.offsetWidth-4)+'px';
+ pop.style.left=clamp(b.right+pop.offsetWidth+4<=r.right?b.right-r.left+4:b.left-r.left-pop.offsetWidth-4,4,r.width-pop.offsetWidth-4)+'px';
  pop.style.top=clamp(b.top-r.top,4,r.height-pop.offsetHeight-4)+'px';
 }
 window.addEventListener('resize',positionMenu);
@@ -59,11 +59,15 @@ function paint(advance=false){
    const v=g.units[id],label=(v.side?'Противник':'Союзник')+' · '+E.base[v.k].name;
    return '<span class="sy-portrait '+(v.side?'enemy ':'')+(i===0?'current':'')+'" title="'+label+'" aria-label="'+label+'"><i class="bird-'+v.k+'"></i></span>';
  }).join('');
- const abilities=[1,2].map(i=>button(E.skill(u,i).name+(u.cd[i]?' · '+u.cd[i]+' х.':''),'select('+i+')',E.available(g,u,i)&&choicesFor(i))).join('');
- const pop=menu?abilities+button('Ждать','wait()',!u.waited):chosen!==null?
+ const tiles=[0,1,2].map(i=>{
+   const skill=E.skill(u,i);
+   const name=i?skill.name:'Атака',mark=i?'0'+i:'⚔';
+   return button('<b aria-hidden="true">'+mark+'</b><span>'+name+(u.cd[i]?' · '+u.cd[i]+' х.':'')+'</span>','select('+i+')',E.available(g,u,i)&&choicesFor(i));
+ }).join('')+button('<b aria-hidden="true">⌛</b><span>Ждать</span>','wait()');
+ const pop=menu?tiles:chosen!==null?
    '<strong>'+E.skill(u,chosen).name+'</strong><small>'+(u.k===3&&chosen===2?(first===null?'Выбери первого противника':'Выбери второго противника'):u.k===1&&chosen===1&&first!==null?'Выбери клетку для разгона':u.k===2&&chosen===1?'Выбери область удара':'Выбери цель')+'</small>'+
    (u.k===2&&chosen===1&&first!==null?button('Ударить','confirm()'):'')+button('Отмена','cancel()'):'';
- show('<section class="school-arena sy-arena"><div class="sy-top"><button class="yard-title" aria-label="Школьный двор, раунд '+g.round+'. Меню боя" onclick="SchoolGame.toolsMenu()"><span>Раунд '+g.round+'</span></button><div class="sy-queue '+(advance?'advance':'')+'" aria-label="Очередь ходов">'+portraits+'</div><div class="turn-banner '+(u.side?'hostile':'')+'" aria-label="'+turn+'">'+(u.side?'<b>Ход врага</b>':'')+'</div></div><div class="sy-scroll">'+grid()+'</div>'+(pop?'<div class="sy-popup">'+pop+'</div>':'')+(dev?'<aside class="sy-tools">'+button('Закрыть','toolsMenu()')+button('Отступить','leave()',!busy)+devHTML()+'</aside>':'')+'</section>');
+ show('<section class="school-arena sy-arena"><div class="sy-top"><button class="yard-title" aria-label="Школьный двор, раунд '+g.round+'. Меню боя" onclick="SchoolGame.toolsMenu()"><span>Раунд '+g.round+'</span></button><div class="sy-queue '+(advance?'advance':'')+'" aria-label="Очередь ходов">'+portraits+'</div><div class="turn-banner '+(u.side?'hostile':'')+'" aria-label="'+turn+'">'+(u.side?'<b>Ход врага</b>':'')+'</div></div><div class="sy-scroll">'+grid()+'</div>'+(pop?'<div class="sy-popup '+(menu?'sy-tiles':'')+'">'+pop+'</div>':'')+(dev?'<aside class="sy-tools">'+button('Закрыть','toolsMenu()')+button('Отступить','leave()',!busy)+devHTML()+'</aside>':'')+'</section>');
  positionMenu();if(u.k===2&&chosen===1&&first!==null)markRain(first);
 }
 function choicesFor(i){return E.options(g,a(),i).length>0}
@@ -77,12 +81,12 @@ function select(i){
  if((a().k<=1&&i===2)||(a().k===4&&i===1)){run(()=>E.cast(g,a(),i,a().pos));return}
  paint();
 }
-function cancel(){if(allowed()){resetChoice();paint()}}
+function cancel(){if(allowed()){const reopen=chosen!==null||!!a().walked;resetChoice();menu=reopen;paint()}}
 function pick(p){
  if(!allowed()||dev)return;
  const u=a();
  if(chosen===null){
-   if(p===u.pos){menu=!menu;paint();return}
+   if(p===u.pos){menu=!!u.walked||!menu;paint();return}
    if(E.spot(g,p))run(()=>E.cast(g,u,0,p));
    else run(()=>E.step(g,u,p));
    return;
@@ -121,7 +125,7 @@ function schedule(){
  timer=setTimeout(()=>{if(g&&!busy&&!human())run(()=>{E.ai(g);return true})},Math.max(120,500/speed));
 }
 
-function settle(advance=false){if(E.outcome(g)){wrap(g.result);return}resetChoice();paint(advance);schedule()}
+function settle(advance=false){if(E.outcome(g)){wrap(g.result);return}resetChoice();menu=human()&&!!a().walked;paint(advance&&!a().walked);schedule()}
 async function run(command){
  if(busy||!g)return;const token=rev,old=g;busy=true;clearTimeout(timer);
  let success=false;
