@@ -58,3 +58,16 @@
     background-position:10.36% 60.55%;
   }
 }
+
+/* Один контур для исходного портрета в составе и на поле. */
+.flock-book .book-line .squad-bird[data-species="4"]::before,
+.sy-arena .school-bird.bird-4,
+.sy-arena .sy-queue i.bird-4 {
+  --finch-mask: url("bullfinch-silhouette.svg");
+  -webkit-mask: var(--finch-mask) var(--finch-position,center) / var(--finch-size,contain) no-repeat;
+  mask: var(--finch-mask) var(--finch-position,center) / var(--finch-size,contain) no-repeat;
+  background-position: var(--finch-position,center);
+  background-size: var(--finch-size,contain);
+}
+.sy-arena .school-bird.bird-4 { --finch-position: center bottom }
+.sy-arena .sy-queue i.bird-4 { --finch-position: 67% 7%; --finch-size: 270% auto }
