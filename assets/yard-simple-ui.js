@@ -29,9 +29,15 @@ function hover(p){if(busy||!g)return;
 }
 function markRain(p){Q('.sy-grid')?.querySelectorAll('[data-p]').forEach(n=>n.classList.toggle('rain-area',p!==null&&E.distance(a().pos,p)<=6&&E.distance(p,+n.dataset.p)<=1))}
 const number=n=>Number(n.toFixed(2));
+function birdTags(u){
+ return [u.shield?'Щит '+number(u.shield):'',u.hidden?'Скрыт':'',u.locked?'Замок '+u.locked:'',u.boost?'↑ '+u.boost:'',u.regen?'✚ '+u.regen:''].filter(Boolean).join(' · ');
+}
+function birdTitle(u){
+ return [E.who(u),number(u.hp)+' / '+E.base[u.k].hp,birdTags(u)].filter(Boolean).join(' · ');
+}
 function birdUI(u){
- const p=point(u.pos),s=E.base[u.k],shield=u.shield?'<rect x="-32" y="-82" width="'+(64*u.shield/(s.hp*.25))+'" height="5" rx="2" fill="#82dcff"/>':'',tags=[u.shield?'Щит '+number(u.shield):'',u.hidden?'Скрыт':'',u.locked?'Замок '+u.locked:'',u.boost?'↑ '+u.boost:'',u.regen?'✚ '+u.regen:''].filter(Boolean).join(' · ');
- return '<g data-u="'+u.id+'" class="sy-unit '+(u.side?'foe':'ally')+'" transform="translate('+p.x+' '+p.y+')" onpointerenter="SchoolGame.hover('+u.pos+')" onclick="SchoolGame.pick('+u.pos+')"><title>'+E.who(u)+' · '+number(u.hp)+' / '+s.hp+' · '+tags+'</title><ellipse rx="41" ry="10" fill="#21162688"/><foreignObject x="-54" y="-81" width="108" height="82"><div xmlns="http://www.w3.org/1999/xhtml" style="opacity:'+(u.hidden?.5:1)+'" class="school-bird bird-'+u.k+'"></div></foreignObject><rect x="-33" y="-93" width="66" height="9" rx="4" fill="#2b1324"/><rect x="-32" y="-92" width="'+(64*u.hp/s.hp)+'" height="7" rx="3" fill="'+(u.side?'#ff2939':'#00bdff')+'"/>'+shield+'<text y="-97">'+tags+'</text></g>';
+ const p=point(u.pos),s=E.base[u.k],shield=u.shield?'<rect x="-32" y="-70" width="'+(64*u.shield/(s.hp*.25))+'" height="5" rx="2" fill="#82dcff"/>':'',tags=birdTags(u);
+ return '<g data-u="'+u.id+'" class="sy-unit '+(u.side?'foe':'ally')+'" transform="translate('+p.x+' '+p.y+')"><ellipse rx="33" ry="8" fill="#21162688"/><foreignObject x="-46" y="-69" width="92" height="70"><div xmlns="http://www.w3.org/1999/xhtml" style="opacity:'+(u.hidden?.5:1)+'" class="school-bird bird-'+u.k+'"></div></foreignObject><rect x="-33" y="-81" width="66" height="9" rx="4" fill="#2b1324"/><rect x="-32" y="-80" width="'+(64*u.hp/s.hp)+'" height="7" rx="3" fill="'+(u.side?'#ff2939':'#00bdff')+'"/>'+shield+'<text y="-85">'+tags+'</text></g>';
 }
 // Source rectangles and silhouettes in the supplied 1536 × 864 artwork.
 const props=[
@@ -56,7 +62,7 @@ function grid(){
  for(let i=0;i<E.size;i++){
  const p=point(i),v=E.spot(g,i),block=E.blocks.has(i);
  const cl=v===a()?'active':land.includes(i)?'landing':ts.has(i)?'target':block?'blocked':path.has(i)&&human()?'reachable':'';
- html+='<g data-p="'+i+'" role="button" aria-label="'+(block?'Бетонная тумба':v?E.who(v):'Клетка '+(i+1))+'" tabindex="'+(human()&&(cl==='active'||cl==='target'||cl==='landing'||cl==='reachable')?0:-1)+'" class="sy-cell '+cl+'" transform="translate('+p.x+' '+p.y+')" onpointerenter="SchoolGame.hover('+i+')" onfocus="SchoolGame.hover('+i+')" onclick="SchoolGame.pick('+i+')" onkeydown="if(event.key===&quot;Enter&quot;){SchoolGame.pick('+i+')}"><polygon points="0,-32.4 43,-16.2 43,16.2 0,32.4 -43,16.2 -43,-16.2"/>'+'</g>';
+ html+='<g data-p="'+i+'" role="button" aria-label="'+(block?'Бетонная тумба':v?E.who(v):'Клетка '+(i+1))+'" tabindex="'+(human()&&(cl==='active'||cl==='target'||cl==='landing'||cl==='reachable')?0:-1)+'" class="sy-cell '+cl+'" transform="translate('+p.x+' '+p.y+')" onpointerenter="SchoolGame.hover('+i+')" onfocus="SchoolGame.hover('+i+')" onclick="SchoolGame.pick('+i+')" onkeydown="if(event.key===&quot;Enter&quot;){SchoolGame.pick('+i+')}">'+(v?'<title>'+birdTitle(v)+'</title>':'')+'<polygon points="0,-32.4 43,-16.2 43,16.2 0,32.4 -43,16.2 -43,-16.2"/>'+'</g>';
  }
  return '<svg class="sy-grid" preserveAspectRatio="none" viewBox="0 145 1536 710" aria-label="Школьный двор: 15 на 11 клеток">'+html+scenery()+'<g id="sy-route" pointer-events="none"></g>'+g.units.filter(u=>u.hp>0).sort((a,b)=>a.pos-b.pos).map(birdUI).join('')+'</svg>';
 }
@@ -97,7 +103,7 @@ function paint(advance=false){
    const v=g.units[id],label=(v.side?'Противник':'Союзник')+' · '+E.base[v.k].name;
    return '<span class="sy-portrait '+(v.side?'enemy ':'')+(i===0?'current':'')+'" title="'+label+'" aria-label="'+label+'"><i class="bird-'+v.k+'"></i></span>';
  }).join('');
- show('<section class="school-arena sy-arena"><div class="sy-top"><div class="yard-logo" aria-label="Птичьи войны. Школьный двор"></div><div class="sy-queue '+(advance?'advance':'')+'" aria-label="Очередь ходов">'+portraits+'</div><div class="yard-turn '+(u.side?'hostile':'')+'" aria-label="'+turn+'">'+(u.side?'Ход врага':'')+'</div><div class="yard-nav"><span>Раунд '+g.round+'</span><button aria-label="Как играть" onclick="SchoolGame.help()">?</button><button aria-label="Меню боя" onclick="SchoolGame.toolsMenu()">⚙</button></div></div><div class="sy-scroll">'+grid()+'</div>'+panel(u)+(dev?'<aside class="sy-tools">'+button('Закрыть','toolsMenu()')+button('Отступить','leave()',!busy)+devHTML()+'</aside>':'')+'</section>');
+ show('<section class="school-arena sy-arena"><div class="sy-top"><div class="yard-logo" aria-label="Птичьи войны. Школьный двор"></div><div class="sy-queue '+(advance?'advance':'')+'" aria-label="Очередь ходов">'+portraits+'</div><div class="yard-turn '+(u.side?'hostile':'')+'" aria-label="'+turn+'"></div><div class="yard-nav"><span>Раунд '+g.round+'</span><button aria-label="Как играть" onclick="SchoolGame.help()">?</button><button aria-label="Меню боя" onclick="SchoolGame.toolsMenu()">⚙</button></div></div><div class="sy-scroll">'+grid()+'</div>'+panel(u)+(dev?'<aside class="sy-tools">'+button('Закрыть','toolsMenu()')+button('Отступить','leave()',!busy)+devHTML()+'</aside>':'')+'</section>');
  const board=Q(".sy-scroll");
  if(offset)board.scrollTo(...offset);
  if((advance||!offset)&&board.scrollWidth>board.clientWidth)board.scrollLeft=point(u.pos).x*board.scrollWidth/1536-board.clientWidth/2;

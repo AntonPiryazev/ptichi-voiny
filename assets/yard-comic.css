@@ -5,20 +5,21 @@
 .yard-logo,.yard-turn{position:absolute;background:var(--atlas) no-repeat}
 .yard-logo{width:28%;aspect-ratio:420/83;top:0;left:0;background-size:365.714% auto;clip-path:polygon(2% 5%,48% 0,48% 10%,97% 4%,100% 55%,49% 64%,47% 91%,9% 100%)}
 .yard-turn{left:37%;top:0;width:26%;aspect-ratio:400/92;background-size:384% auto;background-position:50% 0;clip-path:polygon(1% 32%,12% 25%,9% 5%,33% 10%,43% 0,95% 0,89% 19%,100% 26%,91% 40%,99% 60%,86% 60%,89% 79%,71% 75%,26% 100%,21% 85%,5% 85%,14% 64%,0 60%,12% 47%)}
-.yard-turn.hostile{background:linear-gradient(170deg,#ff4a14,#cd0022 75%,#140d20 76%);display:grid;place-items:center;font:italic 1000 2.64vw Arial;text-transform:uppercase;color:white;letter-spacing:-.06em;paint-order:stroke;-webkit-text-stroke:.45vw black;text-shadow:0 .25vw black}
+.yard-turn.hostile{background:url(yard-enemy.svg) center/contain no-repeat;clip-path:none}
 .yard-nav{position:absolute;top:1.55%;right:1%;display:flex;align-items:center;gap:1.4vw;pointer-events:auto;font:900 1.33vw Arial}
 .yard-nav>*{background:#170d1beF;border:.18vw solid white;border-radius:.78vw;box-shadow:0 .12vw 0 .23vw #100814;color:white;padding:.5em .8em}
 .yard-nav button{padding:0;width:3.1vw;height:3vw;font:bold 2.3vw/1 Arial;cursor:pointer}
-.sy-arena .sy-queue{position:absolute;left:.6%;top:10%;width:6.25%;height:46%;flex-direction:column;gap:3%;padding:.55vw;background:#100b18f2;border:.18vw solid white;box-shadow:0 0 0 .2vw #100b18;overflow:visible}
+.sy-arena .sy-queue{position:absolute;left:.6%;top:10%;width:min(6.25%,11dvh);height:46%;flex-direction:column;gap:3%;padding:.55vw;background:#100b18f2;border:.18vw solid white;box-shadow:0 0 0 .2vw #100b18;overflow:visible}
 .sy-arena .sy-queue .sy-portrait{width:100%;height:auto;flex:1;min-height:0;aspect-ratio:auto;background-color:#166aad;border:1px solid #fff9;border-radius:.54vw}
 .sy-arena .sy-queue .enemy{background-color:#bb1829}
 .sy-arena .sy-queue .current{outline:.2vw solid gold;box-shadow:0 0 .7vw gold;scale:1.09}
 .sy-queue:after{content:'';position:absolute;left:103%;top:6%;border:.81vw solid transparent;border-left:1.1vw solid #ffdc15}
 .sy-cell:not(.reachable,.target,.active,.landing,.rain-area) polygon{stroke:#fff1dc;stroke-opacity:.56;stroke-width:1.45}
 .sy-cell.active polygon{fill:#ffbf00b5;stroke:#fffcdc;filter:drop-shadow(0 0 6px gold)}
-.sy-unit foreignObject{pointer-events:none}
-.sy-unit{pointer-events:visiblePainted}
-.sy-unit .school-bird{pointer-events:auto}
+/* Only the hex beneath a sprite owns pointer input. */
+.sy-arena .sy-unit,.sy-arena .sy-unit *{pointer-events:none}
+.sy-arena .sy-queue i{background-size:134% auto;background-position:106% top}
+.sy-arena .sy-queue i.bird-4{--finch-size:245% auto;--finch-position:68% 5%}
 .sy-panel .sy-card .sy-art.bird-0{background:var(--atlas) 39% 81.8%/425% 895% no-repeat;clip-path:none;filter:none;inset:0 0 54%}
 .sy-panel .move-2 .sy-art.bird-0{background-position:74.8% 81.8%}
 .sy-hero .school-bird.bird-0{background:var(--atlas) left bottom/632% 321% no-repeat;clip-path:polygon(0 66%,26% 36%,44% 6%,57% 0,80% 6%,94% 19%,92% 32%,100% 52%,90% 49%,94% 76%,79% 100%,0 100%)}
@@ -34,13 +35,12 @@
  .sy-arena.school-arena{grid-template-rows:minmax(0,1fr) min(39dvh,310px)}
  .sy-arena .sy-scroll{margin-left:11vw;overflow:auto}
  .sy-arena .sy-grid{width:max(760px,119dvh);height:100%}
- .sy-arena .sy-queue{left:1%;width:9%;height:36%;top:12%;padding:.55vw}
+ .sy-arena .sy-queue{left:1%;width:9%;height:min(36%,39vw);top:12%;padding:.55vw}
  .yard-logo{width:42%}
  .yard-turn{top:5%;left:29%;width:42%;font-size:4vw}
  .yard-nav{font-size:3vw;gap:2vw}
  .yard-nav button{width:8vw;height:8vw;font-size:6vw}
 }
-.sy-unit rect,.sy-unit text{pointer-events:none}
 .sy-cell.reachable polygon{fill:#4db8e53d}
 .sy-arena .sy-queue .sy-portrait.enemy{background-color:#bc1c32}
 @media(min-aspect-ratio:2/1){
