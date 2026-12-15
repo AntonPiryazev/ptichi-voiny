@@ -67,23 +67,18 @@ function grid(){
  return '<svg class="sy-grid" preserveAspectRatio="none" viewBox="0 145 1536 710" aria-label="Школьный двор: 15 на 11 клеток">'+html+scenery()+'<g id="sy-route" pointer-events="none"></g>'+g.units.filter(u=>u.hp>0).sort((a,b)=>a.pos-b.pos).map(birdUI).join('')+'</svg>';
 }
 function button(label,command,ok=true){return '<button '+(!ok?'disabled ':'')+'onclick="SchoolGame.'+command+'">'+label+'</button>'}
-const summaries=[
- ['Два удара по одной цели. Каждый наносит 90% атаки.','Щит поглощает урон в размере 25% текущего здоровья.'],
- ['Каждая клетка разгона даёт +10% к удару. Максимум +60%.','Скрыт до конца следующего хода или до своей атаки.'],
- ['Урон по 7 клеткам — 80% атаки. Дальность — 6 клеток.','Перелёт через препятствия на расстояние до 6 клеток.'],
- ['Блокирует способности соседнего врага на 2 хода.','Меняет местами двух врагов в радиусе 4 клеток.'],
- ['Союзники в радиусе 2 клеток получают +25% к атаке на 2 хода.','Снимает вредные эффекты и лечит по 15% здоровья 3 хода.']
-];
 function panel(u){
  const b=E.base[u.k], active=allowed()&&!dev;
  const cards=[1,2].map(i=>{
    const skill=E.skill(u,i),selected=i===chosen;
    const reason=u.locked?'Блокировка · '+u.locked:u.cd[i]?'Откат · '+u.cd[i]:
      u.k===0&&i===2&&u.shield?'Щит активен':!E.options(g,u,i).length?'Нет цели':'';
-   return `<button class="sy-card move-${i}" aria-pressed="${selected}" title="${skill.text}"
+   const hint=skill.text+' Перезарядка — '+skill.cd+' х.';
+   return `<button class="sy-card move-${i}" aria-pressed="${selected}" title="${hint}"
+     aria-label="${skill.name}. ${hint} ${reason}" style="--row:${u.k*25}%"
      ${active&&!reason?'':'disabled'} onclick="SchoolGame.${selected?'cancel()':'select('+i+')'}">
-     <i class="sy-art bird-${u.k}"></i>${reason?'<em>'+reason+'</em>':''}
-     <strong>${skill.name}</strong><span>${summaries[u.k][i-1]}</span></button>`;
+     ${u.k===3&&i===2?'<span class="swap-info">Меняет местами двух врагов на всём поле<br>Откат — '+skill.cd+' ходов</span>':''}
+     ${reason?'<em>'+reason+'</em>':''}</button>`;
  }).join('');
  const aim=u.k===3&&chosen===2?(first===null?'Выбери первого врага':'Выбери второго врага'):
    u.k===1&&first!==null?'Выбери клетку разгона':u.k===2?(chosen===2?'Куда летим?':first===null?'Выбери область':'Ударить здесь?'):'Выбери цель';

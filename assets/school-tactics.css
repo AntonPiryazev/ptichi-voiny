@@ -56,18 +56,6 @@
 .sy-health{height:1.35em;background:#110d18;border:.18em solid #110d18;border-radius:.45em;position:relative}
 .sy-health div{height:100%;border-radius:.3em;background:linear-gradient(#cdff9c,#4ff122 35%,#18ad05)}
 .sy-health:before{content:'♥';position:absolute;left:-.35em;top:-.32em;color:#ff2344;-webkit-text-stroke:.06em #160915;font:900 2.2em Arial}
-.sy-panel .sy-card{--ink:#ee2536;position:relative;overflow:hidden;background:#251924;box-shadow:inset 0 0 0 .15em var(--ink),0 .32em #110c14;font:inherit;letter-spacing:normal;text-transform:none;color:white;text-align:left;display:grid;grid-template-rows:39% 23% 38%;isolation:isolate}
-.sy-panel .move-2{--ink:#00bafa}
-.sy-card:before,.sy-art{position:absolute;inset:0 0 44%;z-index:-1}
-.sy-card:before{background:repeating-conic-gradient(from 70deg at 48% 72%,transparent 0 7deg,#fff9 8deg,transparent 10deg 17deg),radial-gradient(ellipse at 48% 72%,white,var(--ink) 49%,#180f2a)}
-.sy-card .sy-art{background-size:55% auto;background-position:32% 12%;background-repeat:no-repeat;filter:drop-shadow(2px 0 white) drop-shadow(-2px -1px white)}
-.sy-card:before{content:''}
-.sy-card .bird-0{background-image:url(pigeon-skills.jpg);background-size:152% auto;background-position:0 47%;clip-path:polygon(14% 0,58% 0,70% 29%,70% 100%,12% 100%,12% 12%);mix-blend-mode:normal;filter:none}
-.move-2 .bird-0{background-position:100% 49%;clip-path:polygon(42% 0,86% 0,88% 12%,88% 100%,30% 100%,30% 29%)}
-.sy-card strong{grid-row:2;place-self:center;font-size:1.19em;white-space:nowrap;transform:skew(8deg) rotate(-2deg)}
-.sy-card span{grid-row:3;align-self:center;transform:skew(8deg);padding:0 5%;font-weight:600}
-.sy-card em{position:absolute;right:2%;top:4%;padding:.25em .48em;background:#140c1cee;border-radius:.35em;color:#ffe098;font-size:.9em}
-.sy-card:disabled:before,.sy-card:disabled i{filter:saturate(.6) brightness(.78)}
 .sy-end{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.45em;text-align:center}
 .sy-end button{background:linear-gradient(165deg,#fff885,#ffd100 45%,#ffb500);box-shadow:inset 0 0 0 .09em #fff899,0 .28em #120915;width:95%;height:51%;transform:skew(-8deg) rotate(-2deg);font-size:1.38em}
 .sy-end button:only-child{height:60%;font-size:1.72em}
@@ -78,18 +66,14 @@
 .sy-panel{grid-template-columns:1fr 1fr;grid-template-rows:35% 62%;gap:3% 5%;padding:6px 4% 10px;font-size:clamp(10px,2.95vw,15px)}
 .sy-hero{padding-left:45%}.sy-hero .school-bird{width:52%;height:112%;top:-10%}.sy-hero span{margin-top:0}.sy-hero strong{font-size:1.2em}
 .sy-end{grid-area:1/2;gap:4px}.sy-end button:only-child{font-size:1.35em;height:80%}
-.sy-card strong{font-size:1em}.sy-card span{font-size:.96em}
 .sy-arena .sy-scroll{overflow:auto}.sy-arena .sy-grid{width:max(760px,119dvh);height:100%;min-height:350px}
 }
-.sy-card.move-2 .sy-art:not(.bird-0){transform:scaleX(-1);background-position:22% 15%}
 @media(min-aspect-ratio:17/10){
 .sy-arena .sy-top{padding:1px 1%}
 .sy-top .yard-title,.sy-top .turn-banner{height:10dvh;max-width:38dvh}
 .sy-queue .sy-portrait{height:9dvh;width:9dvh}
 }
 .sy-arena .sy-hero .school-bird.bird-4{--finch-size:195% auto;--finch-position:63% 8%}
-.sy-card .sy-art.bird-4{mask:url(bullfinch-silhouette.svg) 32% 12%/85% auto no-repeat;background-size:85% auto}
-.sy-card.move-2 .sy-art.bird-4{mask-position:22% 15%}
 .sy-arena .sy-scroll{container-type:size}
 .sy-arena .sy-grid{max-width:290cqh;max-height:53cqw}
 @media(min-width:701px) and (max-aspect-ratio:4/3){

@@ -21,8 +21,6 @@
 .sy-arena .sy-unit,.sy-arena .sy-unit *{pointer-events:none}
 .sy-arena .sy-queue i{background-size:134% auto;background-position:106% top}
 .sy-arena .sy-queue i.bird-4{--finch-size:245% auto;--finch-position:68% 5%}
-.sy-panel .sy-card .sy-art.bird-0{background:var(--atlas) 39% 81.8%/425% 895% no-repeat;clip-path:none;filter:none;inset:0 0 54%}
-.sy-panel .move-2 .sy-art.bird-0{background-position:74.8% 81.8%}
 .sy-hero .school-bird.bird-0{background:var(--atlas) left bottom/632% 321% no-repeat;clip-path:polygon(0 66%,26% 36%,44% 6%,57% 0,80% 6%,94% 19%,92% 32%,100% 52%,90% 49%,94% 76%,79% 100%,0 100%)}
 .yard-help{width:min(360px,85vw);max-height:85dvh;background:#29162a;color:white;font:16px/1.35 Arial;border:3px solid white;border-radius:12px}
 .yard-help::backdrop{background:#160919a8}
@@ -48,3 +46,30 @@
  .sy-unit foreignObject{scale:.86 1}
 }
 .sy-arena .sy-cell.blocked{pointer-events:none}
+
+/* Each row contains the two approved cards for one species. */
+.sy-panel .sy-card{
+ position:relative;align-self:center;justify-self:center;width:100%;height:100%;
+ container-type:inline-size;overflow:hidden;border:0;border-radius:10% / 19%;
+ background:url(skill-cards.webp) 0 var(--row)/200% 500% no-repeat;
+ transform:none;box-shadow:0 .2em .25em #100716;outline:2px solid transparent;
+ font:inherit;text-transform:none;letter-spacing:normal;color:white;
+}
+.sy-panel .sy-card.move-2{background-position-x:100%}
+.sy-panel .sy-card:disabled{cursor:default}
+.sy-panel .sy-card:has(em){background-color:#1a102766;background-blend-mode:multiply}
+.sy-card em{
+ position:absolute;bottom:8%;left:4%;padding:.28em .45em;background:#1a0c20;
+ color:#ffe183;border:1px solid currentColor;border-radius:.45em;font:bold 5.2cqw/1 Arial
+}
+.sy-card .swap-info{
+ position:absolute;inset:45% 3% 18% 46%;background:linear-gradient(115deg,#10102e,#07082b);
+ display:grid;align-content:center;text-align:left;font:bold 4.65cqw/1.14 Arial;
+}
+@media(max-width:700px) and (orientation:portrait){
+ .sy-arena.school-arena{grid-template-rows:minmax(0,1fr) calc(25vw + 106px)}
+ .sy-panel{grid-template-rows:85px 1fr;gap:6px 2%;padding:5px 2% 8px}
+}
+@media(min-width:701px) and (orientation:portrait){
+ .sy-arena.school-arena{grid-template-rows:minmax(0,1fr) 15vw}
+}
