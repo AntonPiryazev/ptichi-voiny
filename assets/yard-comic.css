@@ -47,3 +47,4 @@
 @media(min-aspect-ratio:2/1){
  .sy-unit foreignObject{scale:.86 1}
 }
+.sy-arena .sy-cell.blocked{pointer-events:none}

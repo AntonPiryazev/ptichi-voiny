@@ -1,7 +1,9 @@
 'use strict';
 const Yard=(()=>{
 const cols=15, rows=11, size=cols*rows;
-const blocks=new Set([39,40,65,66,98,99,124]);
+// Each wide block spans two base hexes and the centered hex one row above.
+const wideBlocks=[39,65,98];
+const blocks=new Set([124,...wideBlocks.flatMap(p=>[p,p+1,p-cols])]);
 const base=[
  {name:'Голубь',role:'Боец',hp:140,atk:28,def:35,move:4,init:45,range:1},
  {name:'Воробей',role:'Налётчик',hp:85,atk:36,def:5,move:6,init:90,range:1},
@@ -89,7 +91,7 @@ function options(g,u,i){
  if(u.k===4)return i===1?[{p:u.pos}]:g.units.filter(v=>v.hp>0&&v.side===u.side&&distance(u.pos,v.pos)<=3).map(v=>({p:v.pos}));
  if((u.k===0||u.k===1)&&i===2)return [{p:u.pos}];
  if(u.k===1){const paths=routes(g,u,6-(u.walked||0));return visible.flatMap(v=>neighbors[v.pos].filter(p=>paths.has(p)).map(p=>({p:v.pos,extra:p,path:paths.get(p)})))}
- if(u.k===2)return Array.from({length:size},(_,p)=>p).filter(p=>distance(u.pos,p)<=s.range&&(i===1||free(g,p))).map(p=>({p}));
+ if(u.k===2)return Array.from({length:size},(_,p)=>p).filter(p=>distance(u.pos,p)<=s.range&&(i===1?!blocks.has(p):free(g,p))).map(p=>({p}));
  const near=visible.filter(v=>distance(u.pos,v.pos)<=s.range);
  if(u.k===3&&i===2)return near.flatMap(v=>near.filter(w=>v!==w).map(w=>({p:v.pos,extra:w.pos})));
  return near.map(v=>({p:v.pos}));
