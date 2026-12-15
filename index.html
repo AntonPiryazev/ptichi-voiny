@@ -182,12 +182,19 @@ body.map-only .city-sheet .mapwindow[data-enlarged]{touch-action:none}
 #case-photos i{flex:none;width:98px;height:148px;margin:0 -7px;border:6px solid #fff1d8;outline:3px solid #25101a;border-radius:4px;box-shadow:3px 6px 6px #260512ad;background-color:#f8bc58;background-position:109% top;background-size:auto 85%;background-repeat:no-repeat;transform:rotate(var(--tilt));transform-origin:50% 80%}
 #case-photos .portrait-0{background-color:#82c3eb}#case-photos .portrait-3{background-color:#84ddcb}#case-photos .portrait-4{background-position:55% center;background-size:cover;background-image:var(--bullfinch-art)}
 #case-photos .empty-card{font:900 78px/120px Arial;text-align:center;color:#8b3525;background:#f9d59c}
-</style><link rel="stylesheet" href="assets/new-campaign.css"><body class="at-hq"><section id="hq" class="hq" aria-labelledby="hq-title"><div class="hq-stage"><h1 id="hq-title" class="hq-title">Птичьи войны</h1><div class="hq-buttons"><button class="hq-button" onclick="beginCampaign()"><span>Начать игру</span></button><button class="hq-button" id="resume-game" onclick="enterCity()" disabled><span>Продолжить</span></button><button class="hq-button" onclick="openOptions()"><span>Настройки</span></button></div></div></section><section id="roof" class="painted-board" aria-label="Доска вылетов" hidden><svg class="board-scene" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" aria-labelledby="illustrated-title">
+</style><link rel="stylesheet" href="assets/new-campaign.css"><link rel="stylesheet" href="assets/home.css"><script defer src="assets/home.js"></script><body class="at-hq"><section id="hq" class="hq" aria-labelledby="hq-title"><div class="hq-stage"><h1 id="hq-title" class="hq-title">Птичьи войны</h1><div class="hq-buttons"><button class="hq-button" onclick="beginCampaign()"><span>Начать игру</span></button><button class="hq-button" id="resume-game" onclick="enterCity()" disabled><span>Продолжить</span></button><button class="hq-button" onclick="openOptions()"><span>Настройки</span></button></div></div></section><section id="roof" class="painted-board" aria-label="Доска вылетов" hidden><svg class="board-scene" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" aria-labelledby="illustrated-title">
 <title id="illustrated-title">Доска вылетов</title>
 <g id="progress-paint" pointer-events="none" aria-hidden="true" visibility="hidden">
   <path d="M967 739H1153L1144 794H961Z" fill="#50203d"/>
   <text id="board-lands" x="1056" y="782" text-anchor="middle" fill="#ffce34" stroke="#1b1020" stroke-width="7" paint-order="stroke" font-size="49" font-weight="1000" font-style="italic">1 / 20</text>
 </g>
+<svg style="filter:drop-shadow(3px 6px 3px #371415b3)" x="47" y="146" width="270" height="291" viewBox="70 53 490 528" pointer-events="none">
+  <clipPath id="photo-edge"><polygon points="73,561 111,142 119,123 292,101 293,82 302,65 322,55 345,59 360,78 360,93 519,77 535,89 555,528 544,545 87,579"/></clipPath>
+  <image href="assets/home-sheet.webp" width="1254" height="1254" clip-path="url(#photo-edge)"/>
+ </svg>
+ <a href="#home-yard" id="home-photo" class="board-target" data-panel="home" aria-label="Родной двор">
+ <path d="M49 427L70 183 164 170 172 146 202 146 209 168 301 159 315 411 56 436Z"/>
+</a>
 <a class="board-target" href="#map" data-panel="map" aria-label="Карта города">
  <path d="M342 256L381 218 416 216 440 225 477 207 522 212 548 220 578 206 663 206 680 213 700 206 809 206Q811 182 835 181Q857 181 861 207L900 207 934 220 997 201 1063 215 1106 204 1135 215 1216 204 1252 225 1274 219 1303 246 1287 289 1302 321 1296 376 1307 464 1284 513 1305 545 1295 586 1304 608 1307 683 1288 716 1309 746 1297 809 1259 831 1226 816 1198 834 1018 834 1004 825 847 837 811 824 765 835 560 831 548 822 462 834 433 819 394 831 367 822 341 760 361 723 344 699 342 652 362 620 339 586 356 538 337 484 361 444 347 418 354 395 337 366 347 314 361 293Z"/>
 </a>
@@ -579,7 +586,7 @@ function pauseGame() {
 }
 $('#modal').addEventListener('close',()=>$('#modal').classList.remove('pause-dialog'));
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape' && !event.repeat && !$('#roof').hidden && !$('#modal').open){
+  if(event.key==='Escape' && !event.repeat && !$('#roof').hidden && !document.querySelector('dialog[open]')){
     event.preventDefault();
     pauseGame();
   }
@@ -797,7 +804,8 @@ function refreshBoard(){
 document.querySelectorAll('.board-target').forEach(target=>{
   target.addEventListener('click',event=>{
     event.preventDefault();
-    if(target.dataset.panel==='pause')pauseGame();else visitPanel(target.dataset.panel);
+    if(target.dataset.panel==='home') openHomeYard();
+    else if(target.dataset.panel==='pause')pauseGame();else visitPanel(target.dataset.panel);
   });
   target.addEventListener('keydown',event=>{
     if(event.key===' '){event.preventDefault();if(!event.repeat)target.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}
