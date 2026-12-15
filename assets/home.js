@@ -1,30 +1,13 @@
 'use strict';
 const openHomeYard = (() => {
   const structures = [
-    {key:'nest', name:'Скворечник', x:12, y:39, art:`
-      <path fill="#9a5125" d="M24 37L74 17 95 39V95L65 107 24 99Z"/>
-      <path fill="#f3ac4e" d="M24 37L45 13 67 37V106L24 99Z"/>
-      <path fill="#e44a23" d="M8 41L42 6 76 4 109 33 71 42 43 18 17 48Z"/>
-      <path fill="#9c201b" d="M42 6L76 4 109 33 71 42Z"/>
-      <path stroke="#803e1f" stroke-width="2" d="M26 48L64 53M26 78L65 82M69 62L93 54M69 84L93 76"/>
-      <circle cx="45" cy="58" r="13" fill="#341a20" stroke="#ffe096"/>
-      <path d="M44 79L29 85" stroke-width="8"/><path stroke="#ffd574" d="M44 78L29 84"/>`},
-    {key:'food',name:'Кормушка',x:51,y:51,art:`
-      <path fill="#cd8648" d="M50 68H64V111H50Z M18 36H26V76H18Z M91 36H99V76H91Z"/>
-      <path fill="#ffb534" d="M4 35L47 7H78L114 38 68 45Z"/>
-      <path fill="#ac5724" d="M47 7L78 7 114 38 68 45Z"/>
-      <path fill="#ffe185" d="M8 77Q35 53 69 70L105 70 68 86Z"/>
-      <path fill="#ea7828" d="M7 72L67 78 109 66V79L67 92 7 84Z"/>
-      <path fill="none" stroke="#7e401e" d="M68 79V90M32 80L55 83M32 69L35 67M45 71L48 72"/>`},
-    {key:'water',name:'Поилка',x:88,y:54,art:`
-      <path fill="#5c819a" d="M47 56H69Q57 94 87 98L92 109H24L28 98Q59 88 47 56Z"/>
-      <path fill="#83c2ce" d="M8 44Q14 79 58 79T109 44Z"/>
-      <ellipse cx="58" cy="44" rx="51" ry="14" fill="#f0ebc2"/>
-      <ellipse cx="58" cy="45" rx="43" ry="9" fill="#13bce5"/>
-      <path fill="#39ccff" d="M58 6Q37 34 58 35Q77 34 58 6Z"/>
-      <path stroke="white" fill="none" d="M31 45L47 46M54 26L56 22M30 64L43 70"/>`}
+    {key:'nest', name:'Скворечник', x:12, y:59, row:0},
+    {key:'food', name:'Кормушка', x:51, y:59, row:1},
+    {key:'water', name:'Поилка', x:88, y:61, row:2}
   ];
-  const icon = item => `<svg aria-hidden="true" viewBox="0 0 116 116" stroke="#34151b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${item.art}</svg>`;
+  const maxLevel=5;
+  const icon = (item,level) => `<i class="building-art" aria-hidden="true"
+    style="background-position:${(level-1)*25}% ${item.row*50}%"></i>`;
 
   // Use the same unlocked collection as flockBook, independent of the combat lineup.
   function stroll(field, scene) {
@@ -102,24 +85,46 @@ const openHomeYard = (() => {
       site.className='yard-site site-'+item.key;
       site.style.left=item.x+'%';
       site.style.top=item.y+'%';
+      // Old saves used true for a completed level-one building.
+      function getLevel(){
+        const value=Number(S.buildings?.[item.key]);
+        return Number.isInteger(value) ? Math.min(maxLevel,Math.max(0,value)) : 0;
+      }
       function renderSite(){
-        const built=!!S.buildings?.[item.key];
-        site.classList.toggle('built',built);
-        site.setAttribute('aria-label',item.name+(built?' — построено':' — построить'));
-        site.innerHTML=(built?icon(item):'<b>+</b>')+'<span>'+item.name+'</span>';
+        const level=getLevel();
+        site.classList.toggle('built',level>0);
+        site.setAttribute('aria-label',item.name+(level?' — уровень '+level:' — построить'));
+        site.innerHTML=level
+          ? icon(item,level)+`<strong>${level}</strong><span>${item.name}</span>`
+          : '<b>+</b><span>'+item.name+'</span>';
+      }
+      function apply(level,hidden=false){
+        S.buildings={...S.buildings,[item.key]:hidden?0:level};
+        S.storedBuildings={...S.storedBuildings,[item.key]:hidden?level:0};
+        save();
+        renderSite();
+        card.close();
       }
       site.onclick=()=>{
-        const built=!!S.buildings?.[item.key];
-        card.innerHTML=`${icon(item)}<h3 id="build-name">${item.name}</h3>
-          <p>${built?'Постройку можно убрать и вернуть в любой момент.':'Строительство бесплатно.'} Бонусы появятся позже.</p>
-          <div><button autofocus>Назад</button><button>${built?'Убрать':'Построить'}</button></div>`;
+        const level=getLevel();
+        const stored=S.storedBuildings?.[item.key];
+        const restore=!level && Number.isInteger(stored) && stored>0 && stored<=maxLevel;
+        const next=restore?stored:level+1;
+        const full=level===maxLevel;
+        const action=restore?'Вернуть':level?'Улучшить':'Построить';
+        card.innerHTML=`<h3 id="build-name">${item.name}</h3>
+          <div class="build-preview">
+            ${level?icon(item,level):''}
+            ${level&&!full?'<b>➜</b>':''}
+            ${full?'':icon(item,next)}
+          </div>
+          <strong>Уровень ${level||next}${level&&!full?' → '+next:''} из ${maxLevel}</strong>
+          <p>${full?'Достигнут максимальный уровень.':restore?'Уровень сохранён.':level?'Улучшение бесплатно.':'Строительство бесплатно.'} Бонусы появятся позже.</p>
+          <div><button autofocus>Назад</button>${full?'':'<button class="upgrade">'+action+'</button>'}</div>
+          ${level?'<button class="store-site">Убрать с сохранением уровня</button>':''}`;
         card.querySelector('button').onclick=()=>card.close();
-        card.querySelector('button:last-child').onclick=()=>{
-          S.buildings={...S.buildings,[item.key]:!built};
-          save();
-          renderSite();
-          card.close();
-        };
+        if(!full)card.querySelector('.upgrade').onclick=()=>apply(next);
+        if(level)card.querySelector('.store-site').onclick=()=>apply(level,true);
         card.showModal();
       };
       field.append(site);
