@@ -48,8 +48,17 @@ function positionMenu(){
  if(!pop||!bird)return;
  const b=bird.getBoundingClientRect(),r=arena.getBoundingClientRect();
  if(chosen!==null){pop.style.left='4px';pop.style.top=(Q('.sy-top').offsetHeight+4)+'px';return}
- pop.style.left=clamp(b.right+pop.offsetWidth+4<=r.right?b.right-r.left+4:b.left-r.left-pop.offsetWidth-4,4,r.width-pop.offsetWidth-4)+'px';
- pop.style.top=clamp(b.top-r.top,4,r.height-pop.offsetHeight-4)+'px';
+ const center=b.left+b.width/2-r.left;
+ const top=b.top-r.top, limit=Q('.sy-top').offsetHeight+3;
+ const size=clamp(b.width*.57,34,58);
+ pop.style.setProperty('--tile',size+'px');
+ const w=pop.offsetWidth,h=pop.offsetHeight;
+ const left=clamp(center-w/2,3,r.width-w-3);
+ const rise=left===center-w/2 && b.width<size*1.35?size*.4:-3;
+ const below=top-h+rise<limit && b.bottom+h<r.bottom;
+ pop.classList.toggle('below',below);
+ pop.style.left=left+'px';
+ pop.style.top=clamp(below?b.bottom-r.top+3:top-h+rise,limit,r.height-h-3)+'px';
 }
 window.addEventListener('resize',positionMenu);
 function paint(advance=false){
@@ -59,11 +68,14 @@ function paint(advance=false){
    const v=g.units[id],label=(v.side?'Противник':'Союзник')+' · '+E.base[v.k].name;
    return '<span class="sy-portrait '+(v.side?'enemy ':'')+(i===0?'current':'')+'" title="'+label+'" aria-label="'+label+'"><i class="bird-'+v.k+'"></i></span>';
  }).join('');
- const tiles=[0,1,2].map(i=>{
-   const skill=E.skill(u,i);
-   const name=i?skill.name:'Атака',mark=i?'0'+i:'⚔';
-   return button('<b aria-hidden="true">'+mark+'</b><span>'+name+(u.cd[i]?' · '+u.cd[i]+' х.':'')+'</span>','select('+i+')',E.available(g,u,i)&&choicesFor(i));
- }).join('')+button('<b aria-hidden="true">⌛</b><span>Ждать</span>','wait()');
+ const tiles=[1,2].map(i=>{
+   const name=E.skill(u,i).name,cd=u.cd[i];
+   const label=name+(cd?' · '+cd+' х.':'');
+   const disabled=!E.available(g,u,i)||!choicesFor(i);
+   const art=u.k===0?' pigeon-skill-'+i:'';
+   const content=u.k===0?'':'<span>'+name+'</span>';
+   return '<button class="skill-'+i+art+'" title="'+label+'" aria-label="'+label+'" '+(disabled?'disabled ':'')+'onclick="SchoolGame.select('+i+')">'+content+(cd?'<b>'+cd+'</b>':'')+'</button>';
+ }).join('')+'<button class="end-turn" title="Завершить ход" aria-label="Завершить ход" onclick="SchoolGame.wait()"></button>';
  const pop=menu?tiles:chosen!==null?
    '<strong>'+E.skill(u,chosen).name+'</strong><small>'+(u.k===3&&chosen===2?(first===null?'Выбери первого противника':'Выбери второго противника'):u.k===1&&chosen===1&&first!==null?'Выбери клетку для разгона':u.k===2&&chosen===1?'Выбери область удара':'Выбери цель')+'</small>'+
    (u.k===2&&chosen===1&&first!==null?button('Ударить','confirm()'):'')+button('Отмена','cancel()'):'';
@@ -86,7 +98,7 @@ function pick(p){
  if(!allowed()||dev)return;
  const u=a();
  if(chosen===null){
-   if(p===u.pos){menu=!!u.walked||!menu;paint();return}
+   if(p===u.pos){menu=!menu;paint();return}
    if(E.spot(g,p))run(()=>E.cast(g,u,0,p));
    else run(()=>E.step(g,u,p));
    return;
@@ -270,7 +282,7 @@ async function replay(events,token){
      await play(node,[{opacity:1},{opacity:0,transform:xy(p.x,p.y-40)}],320);
      node.style.opacity=0;
    }else if(e.type==='heal'&&e.n){label(p,'+'+number(e.n),mint);await crest(p,mint,plus)}
-   else if(e.type==='wait'){ring(p,gold);await label(p,'Жду!',gold)}
+   else if(e.type==='wait'){ring(p,gold);await label(p,'Ход окончен',gold)}
  }
  await Promise.all(labels);
 }

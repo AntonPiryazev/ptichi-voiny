@@ -37,6 +37,27 @@
 .sy-backdrop{width:100%;height:100%;background:var(--yard) center/100% 100% no-repeat}
 .sy-cell.reachable polygon{fill:#4db8e562;stroke:#8ce5ff}
 .sy-top .yard-title span{top:6%;left:18%;right:5%;height:21%;display:grid;align-items:center;padding:0;background:#241321}
-.sy-arena .sy-tiles{grid-template-columns:repeat(2,minmax(0,1fr));width:clamp(120px,13vw,164px);max-width:48vw;gap:3px;padding:4px}
-.sy-tiles button{display:grid;align-content:center;justify-items:center;gap:2px;min-height:44px;padding:3px;line-height:1.04;font-size:clamp(10px,1vw,13px)}
-.sy-tiles button b{font:bold 17px/1 system-ui;color:#5a263b}
+/* Дуга действий. Обе способности голубя используют один исходный лист. */
+.sy-arena .sy-tiles{
+  width:calc(3.4 * var(--tile));height:calc(2 * var(--tile));max-width:none;
+  padding:0;border:none;background:none;box-shadow:none;pointer-events:none;
+  filter:drop-shadow(0 2px 2px #1a0e20) drop-shadow(0 0 2px #ffc44d)
+}
+.sy-arena .sy-tiles button{
+  position:absolute;bottom:0;width:var(--tile);height:calc(1.16 * var(--tile));
+  display:grid;place-items:center;pointer-events:auto;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  border:0;border-radius:0;box-shadow:none;margin:0;padding:0;min-height:0;
+  background:#273963 center/cover no-repeat;color:#fff4d6;line-height:1.04;
+  font-size:clamp(10px,1vw,13px);text-shadow:0 1px 2px black
+}
+.sy-tiles button.skill-1{left:50%;top:0;translate:-50% 0;background-color:#9c3122}
+.sy-tiles button.skill-2{left:0}
+.sy-tiles button.end-turn{right:0;background-image:url(end-turn.jpg);background-size:121% 102%;background-position:50% 34%}
+.sy-tiles button.pigeon-skill-1,.sy-tiles button.pigeon-skill-2{background-image:url(pigeon-skills.jpg);background-size:248% 107%;background-position:9.6% 47%}
+.sy-tiles button.pigeon-skill-2{background-position:90.4% 47%}
+.sy-tiles.below button{top:0;bottom:auto}
+.sy-tiles.below button.skill-1{top:auto;bottom:0}
+.sy-tiles button:disabled{opacity:1;filter:brightness(.65) saturate(.65);cursor:default}
+.sy-tiles button:enabled:is(:hover,:focus-visible){filter:brightness(1.25);transform:scale(1.08)}
+.sy-tiles button b{position:absolute;background:#23172bee;border-radius:50%;padding:3px 6px;font-size:16px}
+.sy-arena .sy-tiles button:has(span){width:calc(1.35 * var(--tile));clip-path:none;border:2px solid #ffe6af;border-radius:9px;height:var(--tile);overflow-wrap:anywhere;font-size:calc(var(--tile)*.23)}
