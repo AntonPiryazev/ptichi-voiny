@@ -182,7 +182,7 @@ body.map-only .city-sheet .mapwindow[data-enlarged]{touch-action:none}
 #case-photos i{flex:none;width:98px;height:148px;margin:0 -7px;border:6px solid #fff1d8;outline:3px solid #25101a;border-radius:4px;box-shadow:3px 6px 6px #260512ad;background-color:#f8bc58;background-position:109% top;background-size:auto 85%;background-repeat:no-repeat;transform:rotate(var(--tilt));transform-origin:50% 80%}
 #case-photos .portrait-0{background-color:#82c3eb}#case-photos .portrait-3{background-color:#84ddcb}#case-photos .portrait-4{background-position:55% center;background-size:cover;background-image:var(--bullfinch-art)}
 #case-photos .empty-card{font:900 78px/120px Arial;text-align:center;color:#8b3525;background:#f9d59c}
-</style><body class="at-hq"><section id="hq" class="hq" aria-labelledby="hq-title"><div class="hq-stage"><h1 id="hq-title" class="hq-title">Птичьи войны</h1><div class="hq-buttons"><button class="hq-button" onclick="beginCampaign()"><span>Начать игру</span></button><button class="hq-button" id="resume-game" onclick="enterCity()" disabled><span>Продолжить</span></button><button class="hq-button" onclick="openOptions()"><span>Настройки</span></button></div></div></section><section id="roof" class="painted-board" aria-label="Доска вылетов" hidden><svg class="board-scene" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" aria-labelledby="illustrated-title">
+</style><link rel="stylesheet" href="assets/new-campaign.css"><body class="at-hq"><section id="hq" class="hq" aria-labelledby="hq-title"><div class="hq-stage"><h1 id="hq-title" class="hq-title">Птичьи войны</h1><div class="hq-buttons"><button class="hq-button" onclick="beginCampaign()"><span>Начать игру</span></button><button class="hq-button" id="resume-game" onclick="enterCity()" disabled><span>Продолжить</span></button><button class="hq-button" onclick="openOptions()"><span>Настройки</span></button></div></div></section><section id="roof" class="painted-board" aria-label="Доска вылетов" hidden><svg class="board-scene" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" aria-labelledby="illustrated-title">
 <title id="illustrated-title">Доска вылетов</title>
 <g id="progress-paint" pointer-events="none" aria-hidden="true" visibility="hidden">
   <path d="M967 739H1153L1144 794H961Z" fill="#50203d"/>
@@ -586,7 +586,17 @@ document.addEventListener('keydown',event=>{
 });
 function beginCampaign() {
   if (campaignExists) {
-    show(xbtn+'<h2>Начать новую игру?</h2><p>Новая кампания заменит сохранённую стаю и её территории.</p><div class="actions"><button class="alt" autofocus onclick="closeD()">Отмена</button><button class="yellow" onclick="newCampaign()">Начать заново</button></div>');
+    show(`<section class="restart-note" aria-labelledby="restart-title">
+      <div class="restart-photo" aria-hidden="true"></div>
+      <div>
+        <h2 id="restart-title">Начать<br>новую игру?</h2>
+        <p>Ты потеряешь свою стаю и все захваченные территории.</p>
+      </div>
+      <div class="restart-actions">
+        <button autofocus onclick="closeD()">Отмена</button>
+        <button onclick="newCampaign()">Начать заново</button>
+      </div>
+    </section>`);
   } else newCampaign();
 }
 function newCampaign() {
