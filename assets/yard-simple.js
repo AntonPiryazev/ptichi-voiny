@@ -99,7 +99,7 @@ function hit(g,u,v,m){
  if(!v.hp)return;
  const d=damage(u,v,m),blocked=Math.min(v.shield,d);
  v.shield-=blocked;v.hp=Math.max(0,v.hp-(d-blocked));
- g.events.push({type:'hurt',id:v.id,pos:v.pos,n:d-blocked});if(!v.hp)g.events.push({type:'out',id:v.id,pos:v.pos});
+ g.events.push({type:'hurt',id:v.id,pos:v.pos,n:d-blocked,blocked,hp:v.hp,shield:v.shield});if(!v.hp)g.events.push({type:'out',id:v.id,pos:v.pos});
  g.log.push(who(v)+' · урон '+(d-blocked)+(blocked?' · щит '+blocked:''));
 }
 function cleanse(u){u.locked=0}
@@ -108,7 +108,7 @@ function cast(g,u,i,p,extra){
  const v=spot(g,p),s=skill(u,i);u.cd[i]=s.cd;g.log.push(who(u)+' · '+s.name);
  if(!i||i===1&&u.k<=2)u.hidden=0;
  if(choice.path)travel(g,u,choice.path,'move');
- g.events.push({type:'act',id:u.id,pos:u.pos,at:p});
+ g.events.push({type:'act',id:u.id,pos:u.pos,at:p,skill:i,extra});
  if(!i)hit(g,u,v,1);
  else if(u.k===0){if(i===1){hit(g,u,v,.9);hit(g,u,v,.9)}else u.shield=u.hp*.25}
  else if(u.k===1){if(i===1)hit(g,u,v,1+((u.walked||0)+choice.path.length)*.1);else u.hidden=2}
