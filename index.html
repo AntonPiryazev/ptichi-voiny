@@ -188,12 +188,31 @@ body.map-only .city-sheet .mapwindow[data-enlarged]{touch-action:none}
   <path d="M967 739H1153L1144 794H961Z" fill="#50203d"/>
   <text id="board-lands" x="1056" y="782" text-anchor="middle" fill="#ffce34" stroke="#1b1020" stroke-width="7" paint-order="stroke" font-size="49" font-weight="1000" font-style="italic">1 / 20</text>
 </g>
-<svg style="filter:drop-shadow(3px 6px 3px #371415b3)" x="47" y="146" width="270" height="291" viewBox="70 53 490 528" pointer-events="none">
-  <clipPath id="photo-edge"><polygon points="73,561 111,142 119,123 292,101 293,82 302,65 322,55 345,59 360,78 360,93 519,77 535,89 555,528 544,545 87,579"/></clipPath>
-  <image href="assets/home-sheet.webp" width="1254" height="1254" clip-path="url(#photo-edge)"/>
- </svg>
+<g transform="translate(55 164)" pointer-events="none" aria-hidden="true" style="filter:drop-shadow(4px 7px 3px #371415b3)">
+  <defs>
+   <linearGradient id="photo-paper" x2=".8" y2="1">
+    <stop stop-color="#fffcef"/><stop offset=".65" stop-color="#fff0cb"/><stop offset="1" stop-color="#efc283"/>
+   </linearGradient>
+   <pattern id="photo-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#813d1c" opacity=".19"/></pattern>
+  </defs>
+  <rect width="254" height="272" rx="4" fill="url(#photo-paper)" stroke="#21101a" stroke-width="4"/>
+  <rect width="254" height="272" rx="4" fill="url(#photo-dots)"/>
+  <path d="M3 266H249L252 270H3Z M4 17L17 3 6 18ZM238 264L251 250 245 259Z" fill="#a26237"/>
+  <image href="assets/home-yard.webp" x="13" y="16" width="228" height="180" preserveAspectRatio="xMidYMin slice"/>
+  <rect x="13" y="16" width="228" height="180" fill="none" stroke="#24111a" stroke-width="3"/>
+  <ellipse cx="113" cy="184" rx="29" ry="5" fill="#381329" opacity=".45"/>
+  <image href="assets/guest-0.webp" x="77" y="108" width="70" height="78"/>
+  <image href="assets/home-title.webp" x="12" y="190" width="230" height="77"/>
+  <g transform="translate(127 3)">
+   <ellipse cx="4" cy="9" rx="19" ry="16" fill="#41151f" opacity=".6"/>
+   <circle r="18" fill="#a30916" stroke="#190e19" stroke-width="3"/>
+   <circle cx="-2" cy="-3" r="14" fill="#ff2718"/>
+   <ellipse cx="-7" cy="-9" rx="5" ry="4" fill="#fffde1"/>
+   <path d="M-12 8Q0 21 13 5Q3 24-12 8" fill="#ff8652"/>
+  </g>
+ </g>
  <a href="#home-yard" id="home-photo" class="board-target" data-panel="home" aria-label="Родной двор">
- <path d="M49 427L70 183 164 170 172 146 202 146 209 168 301 159 315 411 56 436Z"/>
+ <path d="M55 164H163A19 19 0 0 1 201 164H309V436H55Z"/>
 </a>
 <a class="board-target" href="#map" data-panel="map" aria-label="Карта города">
  <path d="M342 256L381 218 416 216 440 225 477 207 522 212 548 220 578 206 663 206 680 213 700 206 809 206Q811 182 835 181Q857 181 861 207L900 207 934 220 997 201 1063 215 1106 204 1135 215 1216 204 1252 225 1274 219 1303 246 1287 289 1302 321 1296 376 1307 464 1284 513 1305 545 1295 586 1304 608 1307 683 1288 716 1309 746 1297 809 1259 831 1226 816 1198 834 1018 834 1004 825 847 837 811 824 765 835 560 831 548 822 462 834 433 819 394 831 367 822 341 760 361 723 344 699 342 652 362 620 339 586 356 538 337 484 361 444 347 418 354 395 337 366 347 314 361 293Z"/>
