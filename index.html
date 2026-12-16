@@ -88,7 +88,7 @@ body:has(#bird-layer:not([hidden])){overflow:hidden}
 .board-photo{transition:transform .16s ease-out;transform-origin:center;transform-box:fill-box}
 .board-ink{opacity:var(--lit,0);transition:opacity .15s;filter:drop-shadow(0 0 3px #fff3a4) drop-shadow(0 0 8px #ffae26)}
 .board-target[data-panel="pause"]>rect{fill:url(#board-light);fill-opacity:calc(var(--lit,0)*.58);transition:fill-opacity .15s}
-.board-target:is(:focus-visible,:active),.board-target:is(:focus-visible,:active)+.board-photo{--lit:1;--lift:-6px}
+.board-target:is(:focus-visible,:active,.pressed),.board-target:is(:focus-visible,:active,.pressed)+.board-photo{--lit:1;--lift:-6px}
 @media(hover:hover){.board-target:hover,.board-target:hover+.board-photo{--lit:1;--lift:-6px}}
 .board-photo{transform:translateY(var(--lift,0px))}
 @media(prefers-reduced-motion:reduce){.board-photo{transform:none}.board-ink{transition:none}}
@@ -848,6 +848,12 @@ function refreshBoard(){
   $('.board-target[data-panel="map"]').setAttribute('aria-label','Карта города. Под крылом стаи '+count+' из '+total);
 }
 document.querySelectorAll('.board-target').forEach(target=>{
+  target.addEventListener('pointerdown',event=>{
+    if(event.isPrimary && event.pointerType!=='mouse') target.classList.add('pressed');
+  });
+  for(const type of ['pointerup','pointercancel','pointerleave','lostpointercapture']){
+    target.addEventListener(type,()=>target.classList.remove('pressed'));
+  }
   target.addEventListener('click',event=>{
     event.preventDefault();
     if(target.dataset.panel==='home') openHomeYard();
