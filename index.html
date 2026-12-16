@@ -212,8 +212,10 @@ body.map-only .city-sheet .mapwindow[data-enlarged]{touch-action:none}
 @media(max-width:620px){#district .job-tabs{grid-template-columns:repeat(2,1fr)}#district .job-meter{flex-basis:60px}#district .job-list{padding:4px 10px}#district header{padding:11px 9px}}
 @media(max-width:620px),(max-height:520px){#district,#district button{font-size:14px}#district h3{font-size:17px}#district button,#district .job-tabs button{padding:8px 6px}}
 @media(max-height:520px){#district header{padding:6px 12px}#district h2{font-size:26px}#district .job-tabs{padding:9px}#district article,#district .job-meta{padding:7px 0}#district .job-list{margin:0 9px 8px}}
-</style><link rel="stylesheet" href="assets/new-campaign.css"><link rel="stylesheet" href="assets/home.css?v=home2"><script defer src="assets/home.js?v=home2"></script><link rel="stylesheet" href="assets/baton.css"><body class="at-hq">
+</style><link rel="stylesheet" href="assets/new-campaign.css"><link rel="stylesheet" href="assets/home.css?v=home2"><script defer src="assets/home.js?v=home2"></script><link rel="stylesheet" href="assets/baton.css?v=2"><body class="at-hq">
 <dialog id="baton" aria-label="Батон знакомит с районом">
+  <button type="button" class="baton-map" hidden><span>Нажми на карту города</span></button>
+  <div class="baton-yard" hidden aria-hidden="true"><svg viewBox="0 0 120 68"><path d="M5 34 48 4 46 21Q92 10 115 56Q81 35 46 47L48 63Z" fill="#ffce21" stroke="#1c101d" stroke-width="6" stroke-linejoin="round"/></svg></div>
   <div class="baton-stage">
     <img src="assets/baton.webp" alt="Голубь Батон" draggable="false">
     <div class="baton-bubble">
@@ -223,7 +225,7 @@ body.map-only .city-sheet .mapwindow[data-enlarged]{touch-action:none}
     <button type="button" autofocus>Пропустить <span aria-hidden="true">»</span></button>
   </div>
 </dialog>
-<script src="assets/baton.js"></script>
+<script src="assets/baton.js?v=2"></script>
 <section id="hq" class="hq" aria-labelledby="hq-title"><div class="hq-stage"><h1 id="hq-title" class="hq-title">Птичьи войны</h1><div class="hq-buttons"><button class="hq-button" onclick="beginCampaign()"><span>Начать игру</span></button><button class="hq-button" id="resume-game" onclick="enterCity()" disabled><span>Продолжить</span></button><button class="hq-button" onclick="openOptions()"><span>Настройки</span></button></div></div></section><section id="roof" class="painted-board" aria-label="Доска вылетов" hidden><svg class="board-scene" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" aria-labelledby="illustrated-title">
 <title id="illustrated-title">Доска вылетов</title>
 <defs><radialGradient id="board-light" cy=".46" r=".49">
