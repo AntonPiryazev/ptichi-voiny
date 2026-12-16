@@ -212,7 +212,19 @@ body.map-only .city-sheet .mapwindow[data-enlarged]{touch-action:none}
 @media(max-width:620px){#district .job-tabs{grid-template-columns:repeat(2,1fr)}#district .job-meter{flex-basis:60px}#district .job-list{padding:4px 10px}#district header{padding:11px 9px}}
 @media(max-width:620px),(max-height:520px){#district,#district button{font-size:14px}#district h3{font-size:17px}#district button,#district .job-tabs button{padding:8px 6px}}
 @media(max-height:520px){#district header{padding:6px 12px}#district h2{font-size:26px}#district .job-tabs{padding:9px}#district article,#district .job-meta{padding:7px 0}#district .job-list{margin:0 9px 8px}}
-</style><link rel="stylesheet" href="assets/new-campaign.css"><link rel="stylesheet" href="assets/home.css?v=home2"><script defer src="assets/home.js?v=home2"></script><body class="at-hq"><section id="hq" class="hq" aria-labelledby="hq-title"><div class="hq-stage"><h1 id="hq-title" class="hq-title">Птичьи войны</h1><div class="hq-buttons"><button class="hq-button" onclick="beginCampaign()"><span>Начать игру</span></button><button class="hq-button" id="resume-game" onclick="enterCity()" disabled><span>Продолжить</span></button><button class="hq-button" onclick="openOptions()"><span>Настройки</span></button></div></div></section><section id="roof" class="painted-board" aria-label="Доска вылетов" hidden><svg class="board-scene" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" aria-labelledby="illustrated-title">
+</style><link rel="stylesheet" href="assets/new-campaign.css"><link rel="stylesheet" href="assets/home.css?v=home2"><script defer src="assets/home.js?v=home2"></script><link rel="stylesheet" href="assets/baton.css"><body class="at-hq">
+<dialog id="baton" aria-label="Батон знакомит с районом">
+  <div class="baton-stage">
+    <img src="assets/baton.webp" alt="Голубь Батон" draggable="false">
+    <div class="baton-bubble">
+      <strong>Батон</strong>
+      <span class="baton-copy">Привет, салага! Я Батон. Вижу, ты на районе в первый раз. Не беда, сейчас введу тебя в курс дела. Тут у каждой стаи свой двор. А вот за весь район ещё поборемся! Давай пройдёмся по району!</span>
+    </div>
+    <button type="button" autofocus>Пропустить <span aria-hidden="true">»</span></button>
+  </div>
+</dialog>
+<script src="assets/baton.js"></script>
+<section id="hq" class="hq" aria-labelledby="hq-title"><div class="hq-stage"><h1 id="hq-title" class="hq-title">Птичьи войны</h1><div class="hq-buttons"><button class="hq-button" onclick="beginCampaign()"><span>Начать игру</span></button><button class="hq-button" id="resume-game" onclick="enterCity()" disabled><span>Продолжить</span></button><button class="hq-button" onclick="openOptions()"><span>Настройки</span></button></div></div></section><section id="roof" class="painted-board" aria-label="Доска вылетов" hidden><svg class="board-scene" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg" aria-labelledby="illustrated-title">
 <title id="illustrated-title">Доска вылетов</title>
 <defs><radialGradient id="board-light" cy=".46" r=".49">
  <stop stop-color="#fffad5"/><stop offset=".55" stop-color="#ffd452" stop-opacity=".68"/><stop offset="1" stop-color="#ffbe30" stop-opacity="0"/>
@@ -800,8 +812,10 @@ function newCampaign() {
   panX = panY = 0;
   campaignExists = true;
   save();
-  enterCity();
-  transform();
+  playBatonIntro(() => {
+    enterCity();
+    transform();
+  });
 }
 function openOptions(fromPause = false) {
   const back = fromPause ? 'pauseGame()' : 'closeD()';
