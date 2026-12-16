@@ -82,10 +82,16 @@ body:has(#bird-layer:not([hidden])){overflow:hidden}
 #roof.painted-board{min-height:100vh;min-height:100svh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse,#614023,#241821 80%)}
 .board-scene{display:block;width:min(100%,177.683svh);height:auto;max-height:100svh;aspect-ratio:1672/941;background:var(--dispatch-art) center/100% 100% no-repeat}
 .board-target{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.board-target path,.board-target rect{fill:url(#board-light);mix-blend-mode:overlay;fill-opacity:0;stroke:transparent;stroke-width:5;transition:fill-opacity .16s;pointer-events:all}
-@media(hover:hover){.board-target:hover>*{fill-opacity:.48}}
-.board-target:focus-visible>*{fill-opacity:.58}
-.board-target:active>*{fill-opacity:.68;transition:none}
+/* Keep interaction geometry stationary as the artwork rises. */
+.board-target>path,.board-target>rect{fill:transparent;stroke:transparent;stroke-width:5;pointer-events:all}
+.board-photo,.board-ink{pointer-events:none}
+.board-photo{transition:transform .16s ease-out;transform-origin:center;transform-box:fill-box}
+.board-ink{opacity:var(--lit,0);transition:opacity .15s;filter:drop-shadow(0 0 3px #fff3a4) drop-shadow(0 0 8px #ffae26)}
+.board-target[data-panel="pause"]>rect{fill:url(#board-light);fill-opacity:calc(var(--lit,0)*.58);transition:fill-opacity .15s}
+.board-target:is(:focus-visible,:active),.board-target:is(:focus-visible,:active)+.board-photo{--lit:1;--lift:-6px}
+@media(hover:hover){.board-target:hover,.board-target:hover+.board-photo{--lit:1;--lift:-6px}}
+.board-photo{transform:translateY(var(--lift,0px))}
+@media(prefers-reduced-motion:reduce){.board-photo{transform:none}.board-ink{transition:none}}
 #modal:has(.shop-note){width:min(360px,92vw);text-align:center;background:linear-gradient(145deg,#602659,#291329);border:4px solid #210f16;box-shadow:inset 0 0 0 3px #ffc756}
 .shop-note svg{display:block;width:min(78%,34dvh);margin:auto;filter:drop-shadow(2px 4px 2px #190916)}
 .shop-note p{font:bold 18px/1.3 Arial;color:#fff3cb;margin:12px auto}
@@ -186,12 +192,24 @@ body.map-only .city-sheet .mapwindow[data-enlarged]{touch-action:none}
 <title id="illustrated-title">Доска вылетов</title>
 <defs><radialGradient id="board-light" cy=".46" r=".49">
  <stop stop-color="#fffad5"/><stop offset=".55" stop-color="#ffd452" stop-opacity=".68"/><stop offset="1" stop-color="#ffbe30" stop-opacity="0"/>
-</radialGradient></defs>
+</radialGradient>
+ <!-- Select the warm yellow lettering independently of the paper and purple ink. -->
+ <filter id="photo-letters" color-interpolation-filters="sRGB">
+  <feColorMatrix values="0 0 0 0 1  0 0 0 0 .98  0 0 0 0 .71  1 4 -5 0 -2"/>
+ </filter>
+ <filter id="map-letters" color-interpolation-filters="sRGB">
+  <feColorMatrix values="0 0 0 0 1  0 0 0 0 .98  0 0 0 0 .71  0 4 0 0 -2.6"/>
+ </filter>
+</defs>
 <g id="progress-paint" pointer-events="none" aria-hidden="true" visibility="hidden">
   <path d="M967 739H1153L1144 794H961Z" fill="#50203d"/>
   <text id="board-lands" x="1056" y="782" text-anchor="middle" fill="#ffce34" stroke="#1b1020" stroke-width="7" paint-order="stroke" font-size="49" font-weight="1000" font-style="italic">1 / 20</text>
 </g>
-<g transform="translate(55 164)" pointer-events="none" aria-hidden="true" style="filter:drop-shadow(4px 7px 3px #371415b3)">
+<a href="#home-yard" id="home-photo" class="board-target" data-panel="home" aria-label="Родной двор">
+ <path d="M55 164H163A19 19 0 0 1 201 164H309V436H55Z"/>
+</a>
+ <g class="board-photo" aria-hidden="true">
+  <g transform="translate(55 164)" pointer-events="none" aria-hidden="true" style="filter:drop-shadow(4px 7px 3px #371415b3)">
   <defs>
    <linearGradient id="photo-paper" x2=".8" y2="1">
     <stop stop-color="#fffcef"/><stop offset=".65" stop-color="#fff0cb"/><stop offset="1" stop-color="#efc283"/>
@@ -214,26 +232,42 @@ body.map-only .city-sheet .mapwindow[data-enlarged]{touch-action:none}
    <path d="M-12 8Q0 21 13 5Q3 24-12 8" fill="#ff8652"/>
   </g>
  </g>
- <a href="#home-yard" id="home-photo" class="board-target" data-panel="home" aria-label="Родной двор">
- <path d="M55 164H163A19 19 0 0 1 201 164H309V436H55Z"/>
-</a>
-<g transform="translate(50 464) scale(0.33846154 0.33828571)" pointer-events="none" aria-hidden="true">
- <clipPath id="shop-frame"><rect width="780" height="875"/></clipPath>
- <image clip-path="url(#shop-frame)" href="assets/board-photos.svg" x="-72" width="1774" height="887" style="filter:drop-shadow(10px 12px 7px #371415b3)"/>
-</g>
+  <g class="board-ink"><image filter="url(#photo-letters)" href="assets/home-title.webp" x="67" y="354" width="230" height="77"/></g>
+ </g>
 <a class="board-target" href="#shop" data-panel="shop" aria-label="Магазин" aria-haspopup="dialog">
  <path d="M53 483H168V468H196V483H311V755H53Z"/>
 </a>
+ <g class="board-photo" aria-hidden="true">
+  <g transform="translate(50 464) scale(0.33846154 0.33828571)" pointer-events="none" aria-hidden="true">
+ <clipPath id="shop-frame"><rect width="780" height="875"/></clipPath>
+ <image clip-path="url(#shop-frame)" href="assets/board-photos.svg" x="-72" width="1774" height="887" style="filter:drop-shadow(10px 12px 7px #371415b3)"/>
+</g>
+  <g class="board-ink"><g transform="translate(50 464) scale(0.33846154 0.33828571)">
+   <clipPath id="shop-caption"><rect x="36" y="641" width="710" height="184"/></clipPath>
+   <g clip-path="url(#shop-caption)"><image filter="url(#photo-letters)" href="assets/board-photos.svg" x="-72" width="1774" height="887"/></g>
+  </g></g>
+ </g>
 <a class="board-target" href="#map" data-panel="map" aria-label="Карта города">
+ <g class="board-ink" aria-hidden="true">
+  <g filter="url(#map-letters)"><foreignObject x="476" y="242" width="481" height="64">
+   <div xmlns="http://www.w3.org/1999/xhtml" style="width:100%;height:100%;background:var(--dispatch-art) -476px -242px/1672px 941px no-repeat"></div>
+  </foreignObject></g>
+ </g>
  <path d="M342 256L381 218 416 216 440 225 477 207 522 212 548 220 578 206 663 206 680 213 700 206 809 206Q811 182 835 181Q857 181 861 207L900 207 934 220 997 201 1063 215 1106 204 1135 215 1216 204 1252 225 1274 219 1303 246 1287 289 1302 321 1296 376 1307 464 1284 513 1305 545 1295 586 1304 608 1307 683 1288 716 1309 746 1297 809 1259 831 1226 816 1198 834 1018 834 1004 825 847 837 811 824 765 835 560 831 548 822 462 834 433 819 394 831 367 822 341 760 361 723 344 699 342 652 362 620 339 586 356 538 337 484 361 444 347 418 354 395 337 366 347 314 361 293Z"/>
 </a>
-<g transform="translate(1334 144) scale(0.37179487 0.34171429)" pointer-events="none" aria-hidden="true">
- <clipPath id="flock-frame"><rect width="780" height="875"/></clipPath>
- <image clip-path="url(#flock-frame)" href="assets/board-photos.svg" x="-922" width="1774" height="887" style="filter:drop-shadow(10px 12px 7px #371415b3)"/>
-</g>
 <a class="board-target" href="#gang" data-panel="gang" aria-label="Моя стая">
  <path d="M1337 163H1464V148H1494V163H1621V439H1337Z"/>
 </a>
+ <g class="board-photo" aria-hidden="true">
+  <g transform="translate(1334 144) scale(0.37179487 0.34628571)" pointer-events="none" aria-hidden="true">
+ <clipPath id="flock-frame"><rect width="780" height="875"/></clipPath>
+ <image clip-path="url(#flock-frame)" href="assets/board-photos.svg" x="-922" width="1774" height="887" style="filter:drop-shadow(10px 12px 7px #371415b3)"/>
+</g>
+  <g class="board-ink"><g transform="translate(1334 144) scale(0.37179487 0.34628571)">
+   <clipPath id="gang-caption"><rect x="36" y="641" width="710" height="184"/></clipPath>
+   <g clip-path="url(#gang-caption)"><image filter="url(#photo-letters)" href="assets/board-photos.svg" x="-922" width="1774" height="887"/></g>
+  </g></g>
+ </g>
 <a class="board-target" href="#pause" data-panel="pause" aria-label="Пауза"><rect x="1565" y="47" width="60" height="59" rx="14"/></a>
 </svg></section><header class="game-bar"><div class="brand"><img id="logo" alt="" src="assets/birdwars-12.webp">ПТИЧЬИ <i>ВОЙНЫ</i></div><nav><button data-tab="map" class="active">Карта города</button><button data-tab="gang">Моя стая</button></nav><div class="stats"><div><span class="gold">⚑</span><section>Территории<b id="territories"></b></section></div><div><span class="gold">◆</span><section>Крошки<b id="crumbs"></b></section></div></div><button class="back-hq" onclick="enterCity()">К доске</button><button class="help" onclick="guide()" aria-label="Правила игры">?</button></header><main><div class="heading"><div><div class="eyebrow"><span class="live"></span> ГОРОДСКАЯ КАМПАНИЯ</div><h1>Карта города</h1></div></div><div class="layout"><section class="mapbox city-sheet" aria-label="Город Клювоград"><div class="mapwindow"><div id="mapworld"><div id="pins"></div></div></div><div class="printed-zoom" aria-hidden="true"><button tabindex="-1" onclick="scaleMap(1)"></button><button tabindex="-1" onclick="scaleMap(-1)"></button></div><div class="zoom"><button onclick="scaleMap(1)" aria-label="Увеличить карту">+</button><button onclick="scaleMap(-1)" aria-label="Уменьшить карту">−</button></div></section><aside id="advisor"></aside></div><section id="roster"><div class="row"><h2>Моя стая</h2><button class="rosterlink" onclick="tab('gang')">Управление стаей ›</button></div><div class="cards" id="cards"></div></section></main><div id="bird-layer" role="dialog" aria-modal="true" aria-label="Карточка птицы" hidden><div id="bird-panel"></div></div><dialog id="modal"><div id="dialogbody"></div></dialog><script>
 const species=['Голубь','Воробей','Ворона','Сорока','Снегирь'],roles=['Боец','Налётчик','Стрелок','Диверсант','Заводила'], colors=['#68b7ad','#e6ab65','#9e8ab9','#78a8c0','#f17b47'];
