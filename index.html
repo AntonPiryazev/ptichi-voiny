@@ -217,14 +217,20 @@ body.map-only .city-sheet .mapwindow[data-enlarged]{touch-action:none}
  <a href="#home-yard" id="home-photo" class="board-target" data-panel="home" aria-label="Родной двор">
  <path d="M55 164H163A19 19 0 0 1 201 164H309V436H55Z"/>
 </a>
-<svg x="50" y="464" width="264" height="296" viewBox="72 0 780 875" overflow="hidden" pointer-events="none" aria-hidden="true" style="filter:drop-shadow(4px 7px 3px #371415b3)"><image href="assets/board-photos.svg" width="1774" height="887"/></svg>
+<g transform="translate(50 464) scale(0.33846154 0.33828571)" pointer-events="none" aria-hidden="true">
+ <clipPath id="shop-frame"><rect width="780" height="875"/></clipPath>
+ <image clip-path="url(#shop-frame)" href="assets/board-photos.svg" x="-72" width="1774" height="887" style="filter:drop-shadow(10px 12px 7px #371415b3)"/>
+</g>
 <a class="board-target" href="#shop" data-panel="shop" aria-label="Магазин" aria-haspopup="dialog">
  <path d="M53 483H168V468H196V483H311V755H53Z"/>
 </a>
 <a class="board-target" href="#map" data-panel="map" aria-label="Карта города">
  <path d="M342 256L381 218 416 216 440 225 477 207 522 212 548 220 578 206 663 206 680 213 700 206 809 206Q811 182 835 181Q857 181 861 207L900 207 934 220 997 201 1063 215 1106 204 1135 215 1216 204 1252 225 1274 219 1303 246 1287 289 1302 321 1296 376 1307 464 1284 513 1305 545 1295 586 1304 608 1307 683 1288 716 1309 746 1297 809 1259 831 1226 816 1198 834 1018 834 1004 825 847 837 811 824 765 835 560 831 548 822 462 834 433 819 394 831 367 822 341 760 361 723 344 699 342 652 362 620 339 586 356 538 337 484 361 444 347 418 354 395 337 366 347 314 361 293Z"/>
 </a>
-<svg x="1334" y="144" width="290" height="299" preserveAspectRatio="none" viewBox="922 0 780 875" overflow="hidden" pointer-events="none" aria-hidden="true" style="filter:drop-shadow(4px 7px 3px #371415b3)"><image href="assets/board-photos.svg" width="1774" height="887"/></svg>
+<g transform="translate(1334 144) scale(0.37179487 0.34171429)" pointer-events="none" aria-hidden="true">
+ <clipPath id="flock-frame"><rect width="780" height="875"/></clipPath>
+ <image clip-path="url(#flock-frame)" href="assets/board-photos.svg" x="-922" width="1774" height="887" style="filter:drop-shadow(10px 12px 7px #371415b3)"/>
+</g>
 <a class="board-target" href="#gang" data-panel="gang" aria-label="Моя стая">
  <path d="M1337 163H1464V148H1494V163H1621V439H1337Z"/>
 </a>
@@ -811,7 +817,7 @@ document.querySelectorAll('.board-target').forEach(target=>{
   target.addEventListener('click',event=>{
     event.preventDefault();
     if(target.dataset.panel==='home') openHomeYard();
-    else if(target.dataset.panel==='shop') show('<section class="shop-note"><svg viewBox="72 0 780 875" role="img" aria-label="Магазин"><image href="assets/board-photos.svg" width="1774" height="887"/></svg><p>Магазин скоро откроется!<br>Голубь ещё раскладывает товар.</p><button onclick="closeD()">К доске</button></section>');
+    else if(target.dataset.panel==='shop') show('<section class="shop-note"><svg viewBox="0 0 780 875" role="img" aria-label="Магазин"><clipPath id="vendor-frame"><rect width="780" height="875"/></clipPath><image clip-path="url(#vendor-frame)" x="-72" href="assets/board-photos.svg" width="1774" height="887"/></svg><p>Магазин скоро откроется!<br>Голубь ещё раскладывает товар.</p><button onclick="closeD()">К доске</button></section>');
     else if(target.dataset.panel==='pause')pauseGame();else visitPanel(target.dataset.panel);
   });
   target.addEventListener('keydown',event=>{
