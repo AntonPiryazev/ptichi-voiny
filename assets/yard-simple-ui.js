@@ -7,7 +7,7 @@ const point=p=>({x:176+(p%15+Math.floor(p/15)%2*.5)*86,y:317+Math.floor(p/15)*48
 
 function resetChoice(){chosen=first=planned=inspected=null;notice=''}
 function start(sandbox=false){
- if(B)return;
+ if(B||selected!==CityRoute.school||!CityRoute.canVisit(selected))return;
  const left=S.lineup.filter(k=>Number.isInteger(k)&&E.base[k]);
  if(!left.length&&!sandbox){show(xbtn+'<h2>Кого отправить во двор?</h2><p>Добавь птицу в действующую стаю.</p><button class="yellow" onclick="closeD();tab(&quot;gang&quot;)">К стае</button>');return}
  teams=[left.length?left:[0,1],[0,1]];manual=sandbox;speed=1;dev=sandbox;restart(sandbox)
@@ -15,7 +15,7 @@ function start(sandbox=false){
 function restart(sandbox=true){clearTimeout(timer);rev++;busy=false;test=sandbox;edit=0;g=E.create(teams);B={schoolTactics:true};resetChoice();paint();schedule()}
 function wrap(result){clearTimeout(timer);
  if(result!=='retreat')GameAudio.play(result);
- if(result==='win'&&!test&&!S.own.includes(selected)){S.own.push(selected);S.money+=reward(selected);save()}
+ if(result==='win'&&!test)CityRoute.capture(CityRoute.school);
  g=B=null;busy=false;render();show(xbtn+'<h2>'+(result==='win'?'Победа в школьном дворе':result==='loss'?'Двор удержал соперник':'Стая отступила')+'</h2><button class="yellow" onclick="closeD()">На карту</button>')}
 function legalPaths(){return chosen===null&&!a().walked&&human()?E.routes(g,a()):new Map()}
 function choices(){return chosen===null?[]:E.options(g,a(),chosen)}

@@ -42,6 +42,44 @@ body.map-only .city-sheet .mapwindow[data-enlarged] {
   transition:none;
 }
 
+#city-route {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  color:#e51b26;
+  fill:currentColor;
+  stroke-linecap:round;
+}
+.route-leg {
+  fill:none;
+  stroke:currentColor;
+  stroke-width:6.5;
+  stroke-dasharray:18 22;
+}
+.route-mark circle {
+  stroke:#b41521;
+  stroke-width:1.5;
+}
+.route-arrival .route-mark {
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:stamp-stop .36s ease-out;
+}
+.map-stop.route-open svg { animation:unlock-stop .52s ease-out }
+@keyframes stamp-stop {
+  from { transform:scale(.06) }
+  55% { transform:scale(1.34) }
+  78% { transform:scale(.94) }
+  to { transform:scale(1) }
+}
+@keyframes unlock-stop {
+  0% { transform:scale(.88) }
+  50% { transform:scale(1.16); filter:drop-shadow(0 0 .45cqw #fff6bd) }
+  100% { transform:scale(1) }
+}
+
 /* Метка и её подпись приближаются вместе, независимо от масштаба карты. */
 .city-sheet .map-stop {
   position:absolute;
@@ -64,6 +102,21 @@ body.map-only .city-sheet .mapwindow[data-enlarged] {
 .map-stop.owned { --badge:#67e7c1; --shade:#1a937f }
 .map-stop.neutral { --badge:#ffdd4b; --shade:#f99417 }
 .map-stop.enemy { --badge:#ff7460; --shade:#de2940 }
+.city-sheet .map-stop.locked {
+  --badge:#b9a997;
+  --shade:#72616a;
+  color:#e5d7c7;
+  cursor:default;
+  pointer-events:none;
+  transform:translate(-50%,-50%) scale(.9);
+}
+.map-stop.locked svg {
+  box-shadow:inset 0 .15cqw #fff0d478,0 0 0 .15cqw #debb89,0 .2cqw 0 .2cqw #250b1d;
+}
+.map-stop.locked span {
+  border-color:#c3a582;
+  background:linear-gradient(#544347,#30222c);
+}
 .map-stop svg {
   display:block;
   width:3.78cqw;
@@ -104,12 +157,12 @@ body.large-ui .map-stop { font-size:1.59cqw }
   filter:drop-shadow(0 0 .45cqw white);
 }
 .city-sheet .map-stop:focus-visible span { border-color:white }
-.city-sheet .map-stop:is(:focus-visible,:active) {
+.city-sheet .map-stop:enabled:is(:focus-visible,:active) {
   z-index:1;
   transform:translate(-50%,-50%) scale(1.16);
 }
 @media (hover:hover) {
-  .city-sheet .map-stop:hover {
+  .city-sheet .map-stop:enabled:hover {
     z-index:2;
     transform:translate(-50%,-50%) scale(1.16);
   }

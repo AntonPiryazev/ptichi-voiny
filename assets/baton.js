@@ -6,7 +6,7 @@ async function playBatonIntro(showBoard) {
   const map = scene.querySelector('.baton-map');
   const yard = scene.querySelector('.baton-yard');
   const greeting = copy.textContent;
-  const tour = 'Видишь двор слева под стрелкой? Это наш Родной двор. Здесь собирается вся стая! А теперь глянь на остальные точки. Их держат другие стаи. За каждую территорию придётся побороться!';
+  const tour = 'Под стрелкой наш Родной двор. Здесь собирается вся стая! Видишь красную точку на тропинке? Начнём со Школьного двора. Отвоюем его — красный пунктир покажет, куда лететь дальше!';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('still');
   const fade = (from,to,ms) => scene.animate([{opacity:from},{opacity:to}],
     {duration:reduced ? 0 : ms,easing:'ease-in-out'}).finished;
