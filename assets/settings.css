@@ -46,7 +46,7 @@ body:has(#settings[open]) { overflow:hidden }
 .settings-baton {
   position:absolute; width:19.2cqw; height:20cqw; bottom:-.4cqw; left:-6.4cqw;
   background:url(baton.webp) center top / contain no-repeat; transform:rotate(-6deg);
-  filter:drop-shadow(.06em .1em 0 #fff0cc) drop-shadow(.1em .14em .1em #562b1f99); pointer-events:none;
+  pointer-events:none;
 }
 .settings-close {
   position:absolute; display:grid; place-items:center; right:-6.6cqw; top:-2.7cqw;
@@ -205,7 +205,7 @@ body:has(#settings[open]) { overflow:hidden }
 /* Preserve all map targets, route lines, HP and combat text at every quality. */
 body[data-graphics="medium"] #settings::backdrop { backdrop-filter:blur(1px) }
 body[data-graphics="low"] :is(#settings,#modal,.build-card)::backdrop { backdrop-filter:none }
-body[data-graphics="low"] :is(.settings-baton,.sy-arena .school-bird,.sy-arena .sy-cell.active polygon,
+body[data-graphics="low"] :is(.sy-arena .school-bird,.sy-arena .sy-cell.active polygon,
   .home-field .school-bird,.building-art,.baton-stage img,.board-ink,.hq-buttons .hq-button,
   #bird-panel,#dialogbody:has(.restart-note)) { filter:none }
 body[data-graphics="low"] .sy-arena .sy-unit > ellipse { display:none }
