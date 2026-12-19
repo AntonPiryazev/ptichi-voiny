@@ -211,8 +211,8 @@ body.map-only .city-sheet .mapwindow[data-enlarged]{touch-action:none}
 </style><link rel="stylesheet" href="assets/new-campaign.css"><link rel="stylesheet" href="assets/home.css?v=home2"><script defer src="assets/home.js?v=home2"></script><link rel="stylesheet" href="assets/baton.css?v=2">
 <link rel="stylesheet" href="assets/settings.css?v=3">
 <link rel="stylesheet" href="assets/pause.css?v=1">
-<link rel="stylesheet" href="assets/hq-motion.css?v=1">
-<script defer src="assets/hq-motion.js?v=1"></script>
+<link rel="stylesheet" href="assets/hq-motion.css?v=2">
+<script defer src="assets/hq-motion.js?v=2"></script>
 <body class="at-hq">
 <dialog id="pause" aria-labelledby="pause-title">
   <form method="dialog" class="pause-sheet">
@@ -327,7 +327,29 @@ body.map-only .city-sheet .mapwindow[data-enlarged]{touch-action:none}
  <filter id="map-letters" color-interpolation-filters="sRGB">
   <feColorMatrix values="0 0 0 0 1  0 0 0 0 .98  0 0 0 0 .71  0 4 0 0 -2.6"/>
  </filter>
+ <radialGradient id="board-glow">
+  <stop stop-color="#fff5a0" stop-opacity=".48"/>
+  <stop offset=".48" stop-color="#ffbf3e" stop-opacity=".21"/>
+  <stop offset="1" stop-color="#ff991b" stop-opacity="0"/>
+ </radialGradient>
+ <radialGradient id="board-dim">
+  <stop stop-color="#612109" stop-opacity=".28"/>
+  <stop offset="1" stop-color="#481019" stop-opacity="0"/>
+ </radialGradient>
+ <g id="board-lamplight">
+  <ellipse cx="76" cy="93" rx="98" ry="43" transform="rotate(-20 76 93)"/>
+  <ellipse cx="107" cy="149" rx="184" ry="117" transform="rotate(-20 107 149)"/>
+ </g>
 </defs>
+<!-- Keep the lamp and its reflection on the cork behind the pinned photos. -->
+<g class="ambient-motion board-lamp" pointer-events="none" aria-hidden="true">
+ <use class="lamp-warmth" href="#board-lamplight" fill="url(#board-glow)" opacity="0"/>
+ <g class="lamp-shade" opacity="0">
+  <use href="#board-lamplight" fill="url(#board-dim)"/>
+  <path d="M10 119C8 108 55 82 94 71C121 64 147 62 148 69C149 81 110 101 77 113C43 125 11 130 10 119Z" fill="#a74409" opacity=".24"/>
+  <path d="M52 87Q72 78 93 72C100 97 63 109 52 87Z" fill="#ff9e26" opacity=".36"/>
+ </g>
+</g>
 <g id="progress-paint" pointer-events="none" aria-hidden="true" visibility="hidden">
   <path d="M967 739H1153L1144 794H961Z" fill="#50203d"/>
   <text id="board-lands" x="1056" y="782" text-anchor="middle" fill="#ffce34" stroke="#1b1020" stroke-width="7" paint-order="stroke" font-size="49" font-weight="1000" font-style="italic">1 / 20</text>

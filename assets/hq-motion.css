@@ -13,9 +13,11 @@
   .hq-motion svg { width:auto; height:67%; aspect-ratio:1672/941 }
 }
 
-/* The bulb loses some intensity, followed by a softer rebound. */
-.hq-lamp-shade { animation:hq-flicker 13.7s ease-in-out infinite }
-.hq-lamp-warmth { animation:hq-warmth 6.7s ease-in-out infinite }
+/* Both lamps lose some intensity, followed by a softer rebound. */
+.lamp-shade { animation:hq-flicker 13.7s ease-in-out infinite }
+.lamp-warmth { animation:hq-warmth 6.7s ease-in-out infinite }
+.board-lamp .lamp-shade { animation-duration:11.8s }
+.board-lamp .lamp-warmth { animation-duration:5.3s }
 @keyframes hq-flicker {
   0%,8%,12.5%,43%,46%,76%,81%,100% { opacity:0 }
   9.1% { opacity:.9 }
@@ -61,9 +63,14 @@
   21.15%,21.55% {transform:translateY(var(--depth))}
 }
 
-/* The hidden HQ is display:none. Suspend the scene also behind a modal or in a background tab. */
-body:has(dialog[open]) .hq-motion *, .hq-motion[data-paused] * { animation-play-state:paused }
-body[data-graphics="low"] :is(.hq-mote,.hq-lamp-warmth),
+/* Hidden screens use display:none. Pause visible art behind dialogs and in background tabs. */
+body:has(dialog[open]) .ambient-motion *, body[data-motion-paused] .ambient-motion * { animation-play-state:paused }
+body[data-graphics="low"] :is(.hq-mote,.lamp-warmth),
 body[data-graphics="medium"] .hq-mote:nth-child(even) { display:none; animation:none }
+/* Hiding an SVG group alone can leave its child animations running. */
 body.still .hq-motion { display:none }
-@media (prefers-reduced-motion:reduce) { .hq-motion {display:none} }
+body.still .board-lamp > * { animation:none }
+@media (prefers-reduced-motion:reduce) {
+  .hq-motion { display:none }
+  .board-lamp > * { animation:none }
+}

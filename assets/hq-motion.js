@@ -2,7 +2,7 @@
 (() => {
   const stage = document.querySelector('#hq .hq-stage');
   const layer = document.createElement('div');
-  layer.className = 'hq-motion';
+  layer.className = 'hq-motion ambient-motion';
   layer.setAttribute('aria-hidden', 'true');
 
   // Trace only the visible opening of each eye. Both irises share the bird's
@@ -118,13 +118,13 @@
         </radialGradient>
       </defs>
       ${eyes}
-      <g class="hq-lamp-warmth" fill="url(#hq-honey)">
+      <g class="lamp-warmth" fill="url(#hq-honey)">
         <ellipse cx="461" cy="111" rx="211" ry="80" transform="rotate(-31 461 111)"/>
         <ellipse cx="443" cy="208" rx="188" ry="159" opacity=".56"/>
         <ellipse cx="511" cy="395" rx="291" ry="163" opacity=".4"/>
       </g>
       <g class="hq-dust">${dust}</g>
-      <g class="hq-lamp-shade">
+      <g class="lamp-shade">
         <path d="M328 192 C330 176 394 116 471 73 C528 42 591 19 594 33
                  C598 46 540 102 468 145 C415 176 331 206 328 192Z" fill="#763211" opacity=".27"/>
         <ellipse cx="461" cy="110" rx="215" ry="98" transform="rotate(-31 461 110)" fill="url(#hq-shadow)"/>
@@ -133,7 +133,7 @@
       </g>
     </svg>`;
   stage.prepend(layer);
-  const pause = () => layer.toggleAttribute('data-paused', document.hidden);
+  const pause = () => document.body.toggleAttribute('data-motion-paused', document.hidden);
   document.addEventListener('visibilitychange', pause);
   pause();
 })();
