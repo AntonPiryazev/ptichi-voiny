@@ -4,7 +4,7 @@ body:not(.map-only)>main>.heading,
 body:not(.map-only) #roster>.row { display:none }
 body:not(.map-only)>main:has(#roster) {
   max-width:none; padding:0;
-  background:radial-gradient(ellipse,#c77525,#683317 65%,#301811);
+  background:#ad5019;
 }
 #roster #cards:has(.flock-book) {
   display:grid; grid-template-columns:100%; place-items:center;
@@ -13,9 +13,7 @@ body:not(.map-only)>main:has(#roster) {
 .flock-book {
   --folder:url(flock-folder.webp);
   position:relative; isolation:isolate; container-type:inline-size;
-  width:min(100%,133.3333dvh); aspect-ratio:4/3;
-  background:var(--folder) center / 100% 100% no-repeat;
-  box-shadow:0 0 24px #321102a8;
+  width:100%;
 }
 .flock-book button {
   position:relative; display:block; min-width:0; min-height:0;
@@ -27,17 +25,16 @@ body:not(.map-only)>main:has(#roster) {
   outline:max(2px,.3cqw) solid #73165c; outline-offset:-.3cqw;
 }
 .flock-book .book-back {
-  position:absolute; inset:.7% auto auto .85%;
-  width:7.6%; height:7.8%; min-width:42px; min-height:40px;
+  position:absolute; left:.85%; min-width:42px; min-height:40px;
   border-radius:1.2cqw; z-index:1;
 }
-.flock-book .book-back:is(:hover,:active,:focus-visible) { backdrop-filter:brightness(1.25) }
 .book-line, .book-grid { position:absolute; display:grid }
 .book-line {
   inset:16.45% 6.9% auto; height:15.2%;
   grid-template-columns:repeat(5,minmax(0,1fr));
 }
-/* Reuse the folder artwork as a sprite sheet for the interactive cards. */
+/* Reuse the folder artwork for the interactive cards and the back arrow. */
+.flock-book .book-back::before,
 .flock-book .book-line button, .book-line button::after,
 .flock-book .collection-bird, .book-grid .collection-bird::before {
   background-image:var(--folder); background-repeat:no-repeat;
@@ -91,7 +88,38 @@ body:not(.map-only)>main:has(#roster) {
 .book-grid .collection-bird b {
   background:#411828; color:#fff0ae; font-size:2cqw; border:0; top:8%; right:6%;
 }
-@media(min-aspect-ratio:4/5) {
+@media(min-aspect-ratio:4/5), (hover:hover) {
+  /* The board fills the window. Keep all four wooden rails the same
+     thickness, including on extra-wide screens and in narrow windows. */
+  #roster #cards:has(.flock-book) {
+    --rim:4.2vmin;
+    padding:var(--rim);
+    border-image:url(flock-cork.webp) 48 fill / 5vmin stretch;
+  }
+  .flock-book {
+    width:min(100%,calc((100dvh - 2 * var(--rim)) * 4 / 3));
+    aspect-ratio:4/3;
+    filter:drop-shadow(.15vmin .38vmin .32vmin #321207a3);
+  }
+  .flock-book::before {
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:var(--folder) center / 100% 100% no-repeat;
+    -webkit-mask:url(flock-folder-outline.svg) center / 100% 100% no-repeat;
+    mask:url(flock-folder-outline.svg) center / 100% 100% no-repeat;
+  }
+  /* Anchor the arrow to the top left of the board, outside the paper. */
+  .flock-book .book-back {
+    left:calc(50% - 50vw + var(--rim) + 1vmin);
+    top:calc(50% - 50dvh + var(--rim) + 1vmin);
+    width:7.2%; aspect-ratio:103/80;
+  }
+  .flock-book .book-back::before {
+    --x:17; --y:13; --w:103; --h:80;
+    content:""; position:absolute; inset:0;
+    clip-path:polygon(1% 34%,13% 15%,31% 15%,49% 1%,56% 15%,88% 15%,95% 26%,95% 49%,
+      99% 54%,95% 66%,95% 82%,86% 95%,47% 95%,46% 99%,41% 99%,37% 95%,13% 95%,1% 80%);
+  }
+  .flock-book .book-back:is(:hover,:active,:focus-visible) { filter:brightness(1.25) }
   .book-grid .collection-bird { --x:114; --y:424; --w:305; --h:148 }
   .book-grid [data-species="1"] { --x:420 }
   .book-grid [data-species="2"] { --x:725 }
@@ -116,7 +144,7 @@ body:not(.map-only)>main:has(#roster) {
 
 /* Keep the folder header and edges intact on tall phones. Stretch only the
    side strips, and give portraits and their Russian names separate space. */
-@media(aspect-ratio < 4/5) {
+@media(aspect-ratio < 4/5) and (hover:none) {
   .flock-book {
     aspect-ratio:auto; min-height:100dvh;
     background:radial-gradient(#9b561134 .15cqw,transparent .21cqw) 0 0/.94cqw .94cqw,
@@ -127,6 +155,7 @@ body:not(.map-only)>main:has(#roster) {
     border-image:var(--folder) 422 110 24 110 / 29.144cqw 7.597cqw 1.657cqw stretch;
   }
   .flock-book .book-back { top:0; height:7cqw; width:9cqw }
+  .flock-book .book-back:is(:hover,:active,:focus-visible) { backdrop-filter:brightness(1.25) }
   .book-line { top:12.34cqw; height:11.4cqw }
   .book-line .squad-bird b { width:3.9cqw; font-size:3.45cqw; top:4%; right:3% }
   .book-line .vacancy b { font-size:5.5cqw }
