@@ -1,0 +1,69 @@
+/* Keep the light, eyes and dust in the coordinate system of birdwars-10.webp. */
+.hq-motion {
+  position:absolute; inset:0; pointer-events:none; overflow:hidden;
+  user-select:none; isolation:isolate;
+}
+.hq-motion svg {
+  display:block; position:absolute; top:0; left:0; width:100%; height:100%;
+  max-width:none;
+}
+@media (max-aspect-ratio:1/1) {
+  /* Same left crop and fade as the portrait background on .hq-stage. */
+  .hq-motion { mask-image:linear-gradient(#000 30%,transparent 63%) }
+  .hq-motion svg { width:auto; height:67%; aspect-ratio:1672/941 }
+}
+
+/* The bulb loses some intensity, followed by a softer rebound. */
+.hq-lamp-shade { animation:hq-flicker 13.7s ease-in-out infinite }
+.hq-lamp-warmth { animation:hq-warmth 6.7s ease-in-out infinite }
+@keyframes hq-flicker {
+  0%,8%,12.5%,43%,46%,76%,81%,100% { opacity:0 }
+  9.1% { opacity:.9 }
+  10.1% { opacity:.1 }
+  10.95% { opacity:.48 }
+  44.4% { opacity:.57 }
+  77.35% { opacity:.75 }
+  78.4% { opacity:.14 }
+  79.4% { opacity:.37 }
+}
+@keyframes hq-warmth {
+  0%,100% {opacity:.33}
+  29% {opacity:.72}
+  54% {opacity:.24}
+  81% {opacity:.62}
+}
+
+.hq-mote { animation:hq-drift var(--drift) ease-in-out var(--phase) infinite both }
+@keyframes hq-drift {
+  0% { opacity:0; transform:translate(0,0) }
+  23% { opacity:.75 }
+  46% { opacity:.42; transform:translate(var(--bend),-24px) }
+  71% { opacity:.9 }
+  100% { opacity:0; transform:translate(var(--dx),var(--dy)) }
+}
+
+/* Between glances the unmodified illustration shows through. */
+.hq-glance { animation:hq-reveal var(--period) linear var(--offset) infinite both }
+.hq-iris { animation:hq-look var(--period) cubic-bezier(.22,.62,.35,1) var(--offset) infinite both }
+@keyframes hq-reveal {
+  0%,7%,31%,60%,77%,100% {opacity:0}
+  8.5%,29.4%,61.5%,75.5% {opacity:1}
+}
+@keyframes hq-look {
+  0%,8.5%,29.4%,61.5%,75.5%,100% {transform:translate(0,0)}
+  10.3%,27.5% {transform:translate(var(--ax),var(--ay))}
+  63.1%,73.8% {transform:translate(var(--bx),var(--by))}
+}
+.hq-lid { animation:hq-blink var(--blink) ease-in-out var(--start) infinite both }
+@keyframes hq-blink {
+  0%,20%,23.3%,100% {transform:translateY(0);opacity:0}
+  20.25%,23% {opacity:1}
+  21.15%,21.55% {transform:translateY(var(--depth))}
+}
+
+/* The hidden HQ is display:none. Suspend the scene also behind a modal or in a background tab. */
+body:has(dialog[open]) .hq-motion *, .hq-motion[data-paused] * { animation-play-state:paused }
+body[data-graphics="low"] :is(.hq-mote,.hq-lamp-warmth),
+body[data-graphics="medium"] .hq-mote:nth-child(even) { display:none; animation:none }
+body.still .hq-motion { display:none }
+@media (prefers-reduced-motion:reduce) { .hq-motion {display:none} }
