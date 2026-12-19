@@ -38,7 +38,7 @@ body.map-only .city-sheet .mapwindow[data-enlarged] {
   touch-action:none;
 }
 .city-sheet #mapworld {
-  background:url(klyuvograd.webp?v=2) center/100% 100% no-repeat;
+  background:url(klyuvograd.webp?v=3) center/100% 100% no-repeat;
   transition:none;
 }
 
@@ -89,6 +89,8 @@ body.map-only .city-sheet .mapwindow[data-enlarged] {
   text-shadow:0 .12em #130714;
   box-shadow:0 0 0 .13cqw #220a17,0 .29cqw 0 .15cqw #230c1c,0 .57cqw .32cqw #4c190fa8;
 }
+/* Между тропинками у школы оставляем свободными оба поворота. */
+.map-stop.label-compact span { padding-inline:.48cqw; letter-spacing:-.02em }
 /* На правом берегу подписи над значками оставляют проходы между домами открытыми. */
 .city-sheet .map-stop.label-above { flex-direction:column-reverse }
 .map-stop.label-above svg { padding:.68cqw .53cqw .41cqw }
