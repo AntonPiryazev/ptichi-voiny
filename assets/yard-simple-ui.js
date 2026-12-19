@@ -13,7 +13,9 @@ function start(sandbox=false){
  teams=[left.length?left:[0,1],[0,1]];manual=sandbox;speed=1;dev=sandbox;restart(sandbox)
 }
 function restart(sandbox=true){clearTimeout(timer);rev++;busy=false;test=sandbox;edit=0;g=E.create(teams);B={schoolTactics:true};resetChoice();paint();schedule()}
-function wrap(result){clearTimeout(timer);if(result==='win'&&!test&&!S.own.includes(selected)){S.own.push(selected);S.money+=reward(selected);save()}
+function wrap(result){clearTimeout(timer);
+ if(result!=='retreat')GameAudio.play(result);
+ if(result==='win'&&!test&&!S.own.includes(selected)){S.own.push(selected);S.money+=reward(selected);save()}
  g=B=null;busy=false;render();show(xbtn+'<h2>'+(result==='win'?'Победа в школьном дворе':result==='loss'?'Двор удержал соперник':'Стая отступила')+'</h2><button class="yellow" onclick="closeD()">На карту</button>')}
 function legalPaths(){return chosen===null&&!a().walked&&human()?E.routes(g,a()):new Map()}
 function choices(){return chosen===null?[]:E.options(g,a(),chosen)}
@@ -93,7 +95,7 @@ function panel(u){
 // Match occurrences in order: a short roster can appear several times in six slots.
 function scrollQueue(previous){
  const track=Q('.sy-line'),slots=[...track.children];
- if(!previous.length||slots.length<2||!track.animate||document.body.classList.contains('still')||
+ if(preferences.graphics==='low'||!previous.length||slots.length<2||!track.animate||document.body.classList.contains('still')||
     matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const step=slots[1].offsetTop-slots[0].offsetTop;
  const timing={duration:380,easing:'cubic-bezier(.35,0,.2,1)'};
@@ -214,7 +216,15 @@ async function run(command){
 // Effects live in board coordinates. The engine has already resolved the turn.
 async function replay(events,token){
  const svg=Q('.sy-grid');
- if(!svg?.animate||document.body.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ // Keep sound independent of the motion preference. Play a single cue for an instant action.
+ if(!svg?.animate||document.body.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   if(events.some(e=>e.type==='hurt'))GameAudio.play('hit');
+   else if(events.some(e=>e.path))GameAudio.play('flap');
+   else if(events.some(e=>e.type==='act'||e.type==='heal'))GameAudio.play('skill');
+   return;
+ }
+ const low=preferences.graphics==='low';
+ const particles=low?0:preferences.graphics==='medium'?3:7;
  const labels=[];
  const ink='#30162d',gold='#ffd043',mint='#71ffad',ice='#70edff',violet='#de91ff';
  const unit=id=>svg.querySelector('[data-u="'+id+'"]');
@@ -237,13 +247,14 @@ async function replay(events,token){
    const job=go([{transform:'scale(.55)',opacity:0},{transform:'translateY(-13px) scale(1.13)',opacity:1,offset:.24},{transform:'translateY(-22px)',opacity:1,offset:.72},{transform:'translateY(-47px)',opacity:0}],470,delay);labels.push(job);return job;
  }
  function ring(p,color,r=65){
+   if(low)return;
    const {el,go}=effect(p);
    draw(el,'ellipse',{rx:r,ry:r*.46,stroke:color,'stroke-width':7,fill:color,'fill-opacity':.2});
    return go([{transform:'scale(.24)',opacity:1},{transform:'scale(1.2)',opacity:0}],320);
  }
  function sparks(p,color,feathers=false){
-   for(let j=0;j<7;j++){
-     const {el,go}=effect(p),angle=(j*2+1)*Math.PI/7,r=65+23*(j%2);
+   for(let j=0;j<particles;j++){
+     const {el,go}=effect(p),angle=(j*2+1)*Math.PI/particles,r=65+23*(j%2);
      draw(el,'path',{d:feathers?'M0 0Q-8 -22 12 -30L9 -21L15 -25Q18 -8 0 0Z':'M-5 0L0 -16L5 0L0 10Z',fill:j%2?color:'#fff8cb','stroke-width':2.5});
      go([{transform:'scale(.3)'},{transform:xy(Math.cos(angle)*r,Math.sin(angle)*r*.75-16)+' rotate('+(j*51)+'deg)',opacity:1,offset:.65},{transform:xy(Math.cos(angle)*r*1.2,Math.sin(angle)*r*.85+3)+' rotate('+(j*51+38)+'deg)',opacity:0}],feathers?470:290);
    }
@@ -257,11 +268,13 @@ async function replay(events,token){
  const plus='M-10 -31H10V-10H31V10H10V31H-10V10H-31V-10H-10Z';
  async function travel(id,path,high=false){
    const node=unit(id),sprite=bird(id),shadow=node.querySelector('ellipse'),last=path.at(-1);
-   const ms=high?440:Math.min(690,90+116*(path.length-1));
+   // Speed up only the route, including approach moves, swaps and flights.
+   const ms=(high?440:Math.min(690,90+116*(path.length-1)))/(preferences.tempo==='fast'?2:1);
    const arc=high?104:24;
    if(high)sparks(path[0],ice,true);
    const frames=path.map(p=>({transform:xy(p.x,p.y)}));
-   await Promise.all([play(node,frames,ms,0,'ease-in-out'),
+   if(low)await play(node,frames,ms,0,'ease-in-out');
+   else await Promise.all([play(node,frames,ms,0,'ease-in-out'),
      play(sprite,[{transform:'scale(1.08,.88)'},{transform:xy(0,-arc)+' rotate(-7deg)',offset:.36},{transform:xy(0,-arc*.82)+' rotate(6deg)',offset:.64},{transform:'scale(1.12,.85)',offset:.92},{transform:'none'}],ms),
      play(shadow,[{opacity:1},{opacity:.4},{opacity:1}],ms)]);
    node.setAttribute('transform','translate('+last.x+' '+last.y+')');
@@ -283,6 +296,7 @@ async function replay(events,token){
    const sprite=bird(e.id),k=g.units[e.id].k,i=e.skill;
    sprite.firstElementChild.style.opacity=1;
    if(k===2&&i===2)return; // The following raid event carries the flight.
+   if(i)GameAudio.play(k===3&&i===2?'flap':'skill');
    if(k===2&&(i===1||E.distance(e.pos,e.at)>1)){
      await play(sprite,[{transform:'none'},{transform:'rotate('+(-dir*15)+'deg) scale(1.12,.86)'},{transform:'rotate('+(dir*9)+'deg)'}],165);
      if(!i)return pit({x:p.x+dir*27,y:p.y-50},{x:q.x,y:q.y-38});
@@ -325,16 +339,17 @@ async function replay(events,token){
    draw(el,'path',{d:'M-27 -12L-7 -8L4 -21L9 -5L33 0L12 7L5 24L-7 9L-26 13L-16 0Z',fill:'#fffbea',stroke:'none'});
    go([{transform:'scale(.32)'},{transform:'scale(1.1)',offset:.32},{transform:'scale(.73) rotate(14deg)',opacity:0}],210);
    label(p,e.n?'−'+number(e.n):'Щит!',e.n?'#fff4c2':ice);
-   return play(bird(e.id),[{filter:'brightness(3)'},{transform:xy(dir*20,-8)+' rotate('+(dir*15)+'deg)',offset:.32},{transform:xy(-dir*4,1)},{transform:'none'}],280);
+   return play(bird(e.id),[low?{}:{filter:'brightness(3)'},{transform:xy(dir*20,-8)+' rotate('+(dir*15)+'deg)',offset:.32},{transform:xy(-dir*4,1)},{transform:'none'}],280);
  }
  let action;
  for(let j=0;j<events.length&&token===rev;j++){
    const e=events[j],node=unit(e.id);if(!node)continue;
    const p=point(e.pos??e.from);
-   if(e.path)await travel(e.id,[p,...e.path.map(point)],e.type==='raid');
+   if(e.path){GameAudio.play('flap');await travel(e.id,[p,...e.path.map(point)],e.type==='raid')}
    else if(e.type==='act'){action=e;await strike(e)}
    else if(e.type==='hurt'){
      if(events[j-1]?.type==='hurt'&&events[j-1].id===e.id)await strike(action);
+     GameAudio.play('hit');
      const hits=[hurt(e,action)];
      while(events[j+1]?.type==='hurt'&&events[j+1].id!==e.id)hits.push(hurt(events[++j],action));
      await Promise.all(hits);
@@ -342,7 +357,7 @@ async function replay(events,token){
      sparks({x:p.x,y:p.y-38},'#ffc170',true);
      await play(node,[{opacity:1},{opacity:0,transform:xy(p.x,p.y-40)}],320);
      node.style.opacity=0;
-   }else if(e.type==='heal'&&e.n){label(p,'+'+number(e.n),mint);await crest(p,mint,plus)}
+   }else if(e.type==='heal'&&e.n){GameAudio.play('skill');label(p,'+'+number(e.n),mint);await crest(p,mint,plus)}
    else if(e.type==='wait'){ring(p,gold);await label(p,'Ход окончен',gold)}
  }
  await Promise.all(labels);
