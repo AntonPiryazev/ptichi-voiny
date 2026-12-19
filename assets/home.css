@@ -99,13 +99,13 @@
  .home-field .site-food.built{top:60%!important}
  .home-field .site-water.built{top:58%!important}
 }
-.school-arena .bird-0,#bird-panel .street-sheet .portrait-0{background-image:url(guest-0.webp)}
+.school-arena .bird-0{background-image:url(guest-0.webp)}
 .flock-book .book-line [data-species="0"]{--sprite:url(guest-0.webp)}
-.school-arena .bird-1,#bird-panel .street-sheet .portrait-1{background-image:url(guest-1.webp)}
+.school-arena .bird-1{background-image:url(guest-1.webp)}
 .flock-book .book-line [data-species="1"]{--sprite:url(guest-1.webp)}
-.school-arena .bird-2,#bird-panel .street-sheet .portrait-2{background-image:url(guest-2.webp)}
+.school-arena .bird-2{background-image:url(guest-2.webp)}
 .flock-book .book-line [data-species="2"]{--sprite:url(guest-2.webp)}
-.school-arena .bird-3,#bird-panel .street-sheet .portrait-3{background-image:url(guest-3.webp)}
+.school-arena .bird-3{background-image:url(guest-3.webp)}
 .flock-book .book-line [data-species="3"]{--sprite:url(guest-3.webp)}
 /* The bullfinch occupies 317 of 550 viewBox units in height. */
 .yard-guest .school-bird.bird-1,.sy-unit .school-bird.bird-1{

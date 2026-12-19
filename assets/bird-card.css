@@ -1,0 +1,205 @@
+/* Oswald Bold, Cyrillic subset. See oswald-OFL.txt. */
+@font-face {
+  font-family: "Card Oswald";
+  src: url(oswald-bold-ru.woff) format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+body:has(#bird-layer[open]) { overflow:hidden }
+#bird-layer {
+  border:0; border-radius:0; background:transparent; color:#130b07;
+  width:min(97vw,96dvh,900px); max-width:none; max-height:98dvh;
+  margin:auto; padding:0; overscroll-behavior:contain; scrollbar-width:none;
+  container-type:inline-size;
+  text-size-adjust:100%; -webkit-text-size-adjust:100%;
+}
+#bird-layer::backdrop { background:#180e16ae }
+#bird-panel {
+  --frame:url(bird-frame.webp);
+  position:relative; isolation:isolate; font:700 3cqw/1.1 "Card Oswald",Arial,sans-serif;
+  filter:drop-shadow(0 .75cqw 1cqw #19060999);
+}
+/* The original artwork is 1254 × 1254. The boundaries fall between ink lines. */
+#bird-panel::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:var(--frame) center / 100% 100% no-repeat;
+  clip-path:polygon(.25% 6.2%,3.6% 2.6%,6.6% 2.5%,8.7% .6%,27% .05%,35% 1.4%,45.7% .75%,46.3% 1.37%,
+    54.2% 1.3%,55% .53%,64% 1.15%,64.6% 1.85%,91% .4%,93.2% 2.6%,96% 2.75%,99.45% 6.3%,
+    99.45% 11%,98.75% 12%,99.8% 95.6%,96.3% 99.4%,56% 99.55%,53% 99.95%,
+    3.5% 99.1%,.15% 95.3%,.45% 54%,.15% 53.65%,.15% 33%,1.1% 11.7%,.25% 10.7%);
+}
+#bird-panel :is(p,dl,dd,h2) { margin:0 }
+#bird-panel button {
+  position:relative; border:none; margin:0; padding:0; background:transparent;
+  appearance:none; color:inherit; font:inherit; touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent; transition:filter .15s;
+}
+#bird-panel button:focus-visible { outline:.32cqw solid #fff9ab; outline-offset:-1.25cqw; border-radius:1.75cqw }
+#bird-panel .ink {
+  font-weight:700; font-style:normal;
+  text-transform:uppercase; white-space:nowrap; letter-spacing:0;
+  transform:skewX(-13deg); -webkit-text-stroke:.035em; paint-order:fill stroke;
+}
+.card-banner { position:relative; aspect-ratio:1254 / 380 }
+/* Portraits in the original transparent 2172 × 724 sheet, from left to right. */
+.card-portrait {
+  position:absolute; top:3%; bottom:2.1%; left:2.4%; width:36.4%;
+  --x:131; --y:102; --w:369; --h:292;
+  background:url(bird-portraits.webp) no-repeat;
+  background-size:calc(217200% / var(--w)) calc(72400% / var(--h));
+  background-position:calc(100% * var(--x) / (2172 - var(--w))) calc(100% * var(--y) / (724 - var(--h)));
+  clip-path:polygon(0 96%,0 0,100% 0,100% 100%,2% 100%);
+}
+#bird-panel[data-species="1"] .card-portrait { --x:661; --y:107; --w:404; --h:319 }
+#bird-panel[data-species="2"] .card-portrait { --x:1207; --y:120; --w:402; --h:317 }
+#bird-panel[data-species="3"] .card-portrait { --x:1790; --y:132; --w:360; --h:284 }
+#bird-panel[data-species="4"] .card-portrait {
+  --finch:57% 9% / auto 218% no-repeat;
+  background:var(--bullfinch-art) var(--finch);
+  -webkit-mask:url(bullfinch-silhouette.svg) var(--finch);
+  mask:url(bullfinch-silhouette.svg) var(--finch);
+}
+#bird-panel #card-name,.card-role {
+  position:absolute; left:45%; width:47.5%; text-align:center;
+  display:grid; place-content:center; line-height:1;
+}
+#bird-panel #card-name {
+  font-family:"Card Oswald",Arial,sans-serif;
+  top:20.5%; height:47%; color:#fff1c8; font-size:12.2cqw; letter-spacing:.026em;
+  transform:rotate(-4.3deg) skewX(-16deg);
+  -webkit-text-stroke:.052em; text-shadow:0 .45cqw #230b04;
+}
+#bird-panel:is([data-species="1"],[data-species="4"]) #card-name { font-size:10.7cqw }
+#bird-panel .card-role {
+  top:74.5%; height:20%; left:56.25%; width:25%; font-size:4.85cqw;
+  transform:skewX(-14deg) scaleX(1.35); -webkit-text-stroke:.06em;
+}
+#bird-panel:not([data-species="0"]) .card-role { font-size:3.85cqw; transform:skewX(-14deg) }
+.card-story {
+  aspect-ratio:1254 / 70; padding:0 3.4%; text-align:center;
+  display:grid; place-items:center; font-size:2.36cqw;
+}
+.card-stats {
+  aspect-ratio:1254 / 212; display:grid; padding:.12% 2.1% .32%;
+  grid-template-columns:406fr 383fr 403fr; gap:0 .55%;
+}
+.card-stats > div {
+  padding:0 6.5% 0 26%; display:flex; align-items:center;
+  justify-content:space-between; color:#fff3d4; text-shadow:.13cqw .19cqw #060303;
+}
+.card-stats dt { font-size:2.53cqw }
+.card-stats dd { color:#ffdf00; font-size:4.89cqw; line-height:1 }
+.card-stats > div:nth-child(4) dt, .card-stats > div:nth-child(5) dt { font-size:2.39cqw }
+.card-skills {
+  position:relative; aspect-ratio:1254 / 432;
+  display:grid; grid-template-rows:1fr 1fr; padding:0 2%;
+}
+#bird-panel .card-skill {
+  display:flex; align-items:center; text-align:left;
+  padding-left:21.3%; color:#120c08; width:100%; filter:none;
+}
+.card-skill[aria-expanded=true] .skill-emblem { filter:drop-shadow(0 0 .45cqw #ffad00) }
+.skill-copy { width:60%; font-size:3.02cqw; line-height:1.14 }
+.skill-copy .ink {
+  display:block; width:max-content; font-size:5.06cqw; margin-bottom:.55cqw;
+  transform-origin:left center;
+}
+#bird-panel[data-species="2"] .skill-copy .ink { font-size:4.29cqw }
+.card-cooldown {
+  position:absolute; left:79.4%; width:17%; text-align:center;
+  font-size:2.41cqw; line-height:1.18;
+}
+.card-cooldown b { display:block; font-weight:inherit; font-size:3.52cqw }
+
+/* Keep just the hexagons from the two columns of the combat artwork.
+   Each species has its own 300px row. */
+#bird-panel[data-species="0"] { --row:0 }
+#bird-panel[data-species="1"] { --row:1 }
+#bird-panel[data-species="2"] { --row:2 }
+#bird-panel[data-species="3"] { --row:3 }
+#bird-panel[data-species="4"] { --row:4 }
+.skill-emblem {
+  --hex:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  position:absolute; left:2.65%; width:17.1%; aspect-ratio:230/264;
+  background:#10080a; clip-path:var(--hex);
+}
+.skill-emblem::before,.skill-emblem::after {
+  content:""; position:absolute; inset:2.4%; clip-path:var(--hex);
+  background:linear-gradient(125deg,#ffc13a,#fff4d9 35%,#ffd469 70%,#fff5d8);
+}
+.skill-emblem::after {
+  inset:5%; background:url(skill-cards.webp) no-repeat;
+  background-size:calc(120000% / 198) calc(150000% / 228);
+  background-position:calc(100% * var(--x,43) / 1002) calc(100% * (36 + 300 * var(--row)) / 1272);
+}
+.card-skill:nth-of-type(2) { --x:647 }
+.card-rule {
+  position:absolute; z-index:1; bottom:101%; left:3.7%; right:3.7%;
+  padding:1.6cqw 2.3cqw; border:.32cqw solid #160802; border-radius:1.4cqw;
+  background:#2b130c; color:#fff4d5; font:700 clamp(min(14px,4.1cqw),2.38cqw,20px)/1.32 Arial,sans-serif;
+  box-shadow:inset 0 0 0 .25cqw #ffd349,0 .3cqw .85cqw #1f08055c;
+}
+.card-rule strong { display:block; color:#ffdc38; margin-bottom:.3em }
+.card-actions {
+  aspect-ratio:1254 / 160; padding:.55% 3.8% 2.55%;
+  display:grid; grid-template-columns:1.82fr 1fr; gap:1.1%;
+}
+.card-actions button { display:flex; align-items:center; justify-content:center; gap:1.55cqw }
+.card-actions .ink {
+  color:#fff1cf; font-size:6.25cqw; line-height:1;
+  text-shadow:0 .4cqw .05cqw #200907,.11cqw .13cqw #200907;
+}
+#bird-panel .card-actions .ink { -webkit-text-stroke:.108em #210d08; paint-order:stroke fill }
+.card-lineup[data-active="false"] .ink { font-size:5.48cqw }
+.card-actions svg {
+  width:5.75cqw; height:5.05cqw;
+  stroke:#210d08; stroke-linejoin:round; stroke-width:4; fill:#fff1cf;
+  filter:drop-shadow(0 .22cqw #200907);
+}
+.card-lineup svg { width:5.15cqw }
+#bird-panel .card-actions button:is(:hover,:focus-visible) { filter:brightness(1.18) drop-shadow(0 0 .53cqw #ffc033) }
+#bird-panel .card-actions button:active { filter:brightness(.85) }
+
+/* On tall screens each strip can grow without stretching the portrait.
+   Keep the same reading order and both actions in reach. */
+@media (max-width:560px) and (max-aspect-ratio: 3/4) {
+  #bird-panel::before { display:none }
+  #bird-panel > * {
+    background-image:var(--frame); background-repeat:no-repeat;
+    background-size:100% calc(125400% / var(--h));
+    background-position:center calc(100% * var(--y) / (1254 - var(--h)));
+  }
+  .card-banner {
+    --y:0; --h:380;
+    clip-path:polygon(.3% 20%,3.7% 9%,6.7% 9%,9% 2%,27% 0,35% 4.7%,45.7% 2%,46.3% 4%,
+      54.2% 4%,55% 1.8%,64% 4%,64.6% 6%,91% 1%,93.2% 8%,96% 9%,99.45% 21%,100% 100%,0 100%);
+  }
+  .card-story {
+    --y:380; --h:70; aspect-ratio:1254/154; padding-inline:5%;
+    font-size:3.72cqw; line-height:1.15; text-wrap:balance;
+  }
+  .card-stats { --y:450; --h:212; aspect-ratio:1254/290 }
+  #bird-panel .card-stats .ink {
+    flex-direction:column; justify-content:center; gap:.3cqw; transform:none; padding-bottom:.5cqw;
+  }
+  #bird-panel .card-stats dt { font-size:3.03cqw; transform:skewX(-11deg); -webkit-text-stroke:0 }
+  .card-stats dd { font-size:5.32cqw; transform:skewX(-11deg) }
+  .card-skills { --y:662; --h:432; aspect-ratio:1254/615 }
+  .skill-copy { font-size:3.64cqw; line-height:1.12; text-wrap:balance }
+  .skill-copy br { display:none }
+  .skill-copy .ink { margin-bottom:1cqw }
+  .card-cooldown b { font-size:4cqw }
+  /* Reuse the round clock at its original proportions on the taller strips. */
+  .card-cooldown::before {
+    content:""; position:absolute; left:-6.45cqw; top:calc(50% + .4cqw);
+    transform:translateY(-50%) skewX(13deg);
+    width:6.1cqw; height:6.1cqw; border-radius:50%;
+    box-shadow:0 1.3cqw #ffda00,0 -1.3cqw #ffda00;
+    background:var(--frame) -72cqw -58.6cqw / 100cqw 100cqw no-repeat;
+  }
+  .card-skill:nth-of-type(2) .card-cooldown::before { top:calc(50% + .85cqw) }
+  .card-actions {
+    --y:1094; --h:160; aspect-ratio:1254/195;
+    clip-path:polygon(0 0,100% 0,100% 65%,96% 95%,4% 95%,0 65%);
+  }
+}
