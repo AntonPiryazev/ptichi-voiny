@@ -94,22 +94,39 @@ body:has(#bird-layer[open]) { overflow:hidden }
   position:relative; aspect-ratio:1254 / 432;
   display:grid; grid-template-rows:1fr 1fr; padding:0 2%;
 }
-#bird-panel .card-skill {
-  display:flex; align-items:center; text-align:left;
-  padding-left:21.3%; color:#120c08; width:100%; filter:none;
+/* Use the plain paper between the emblem and the old printed clock to
+   continue the texture across the whole description. */
+.card-skill {
+  position:relative; isolation:isolate; display:grid; align-content:center;
+  gap:.65cqw; padding:0 2.65cqw .38cqw 19.5cqw;
 }
-.card-skill[aria-expanded=true] .skill-emblem { filter:drop-shadow(0 0 .45cqw #ffad00) }
-.skill-copy { width:60%; font-size:3.02cqw; line-height:1.14 }
-.skill-copy .ink {
-  display:block; width:max-content; font-size:5.06cqw; margin-bottom:.55cqw;
-  transform-origin:left center;
+.card-skill::before {
+  content:""; position:absolute; z-index:-1; inset:21% 1.25% 19% 67%;
+  background:var(--frame) 50% 63% / 320% 960% no-repeat;
 }
-#bird-panel[data-species="2"] .skill-copy .ink { font-size:4.29cqw }
+.skill-heading {
+  display:flex; gap:1.5cqw; align-items:center;
+  padding-left:.4cqw; white-space:nowrap; line-height:1.08;
+}
+#bird-panel .skill-heading h3 {
+  margin:0 auto 0 0; font-family:inherit; font-size:4.15cqw;
+}
+.skill-range,.card-cooldown {
+  display:inline-flex; align-items:center; gap:.47cqw; font-size:2.46cqw;
+}
+.skill-heading svg {
+  width:2.9cqw; height:2.9cqw; stroke:currentColor; stroke-width:2.6;
+  fill:none; stroke-linecap:round; stroke-linejoin:round;
+}
+.skill-range svg { color:#b82814 }
 .card-cooldown {
-  position:absolute; left:79.4%; width:17%; text-align:center;
-  font-size:2.41cqw; line-height:1.18;
+  padding:.28cqw 1cqw; background:linear-gradient(#ffeb57,#ffc110);
+  border:.22cqw solid #2a1206; border-radius:.72cqw;
+  box-shadow:inset 0 .11cqw #fff6a0,0 .15cqw #401b06;
 }
-.card-cooldown b { display:block; font-weight:inherit; font-size:3.52cqw }
+.skill-copy {
+  font-size:2.22cqw; line-height:1.16; text-wrap:pretty;
+}
 
 /* Keep just the hexagons from the two columns of the combat artwork.
    Each species has its own 300px row. */
@@ -120,7 +137,8 @@ body:has(#bird-layer[open]) { overflow:hidden }
 #bird-panel[data-species="4"] { --row:4 }
 .skill-emblem {
   --hex:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
-  position:absolute; left:2.65%; width:17.1%; aspect-ratio:230/264;
+  position:absolute; top:50%; left:3.4%; transform:translateY(-50%);
+  width:14.4%; aspect-ratio:230/264;
   background:#10080a; clip-path:var(--hex);
 }
 .skill-emblem::before,.skill-emblem::after {
@@ -133,13 +151,6 @@ body:has(#bird-layer[open]) { overflow:hidden }
   background-position:calc(100% * var(--x,43) / 1002) calc(100% * (36 + 300 * var(--row)) / 1272);
 }
 .card-skill:nth-of-type(2) { --x:647 }
-.card-rule {
-  position:absolute; z-index:1; bottom:101%; left:3.7%; right:3.7%;
-  padding:1.6cqw 2.3cqw; border:.32cqw solid #160802; border-radius:1.4cqw;
-  background:#2b130c; color:#fff4d5; font:700 clamp(min(14px,4.1cqw),2.38cqw,20px)/1.32 Arial,sans-serif;
-  box-shadow:inset 0 0 0 .25cqw #ffd349,0 .3cqw .85cqw #1f08055c;
-}
-.card-rule strong { display:block; color:#ffdc38; margin-bottom:.3em }
 .card-actions {
   aspect-ratio:1254 / 160; padding:.55% 3.8% 2.55%;
   display:grid; grid-template-columns:1.82fr 1fr; gap:1.1%;
@@ -163,6 +174,7 @@ body:has(#bird-layer[open]) { overflow:hidden }
 /* On tall screens each strip can grow without stretching the portrait.
    Keep the same reading order and both actions in reach. */
 @media (max-width:560px) and (max-aspect-ratio: 3/4) {
+  #bird-layer { width:min(97vw,54dvh) }
   #bird-panel::before { display:none }
   #bird-panel > * {
     background-image:var(--frame); background-repeat:no-repeat;
@@ -184,20 +196,19 @@ body:has(#bird-layer[open]) { overflow:hidden }
   }
   #bird-panel .card-stats dt { font-size:3.03cqw; transform:skewX(-11deg); -webkit-text-stroke:0 }
   .card-stats dd { font-size:5.32cqw; transform:skewX(-11deg) }
-  .card-skills { --y:662; --h:432; aspect-ratio:1254/615 }
-  .skill-copy { font-size:3.64cqw; line-height:1.12; text-wrap:balance }
-  .skill-copy br { display:none }
-  .skill-copy .ink { margin-bottom:1cqw }
-  .card-cooldown b { font-size:4cqw }
-  /* Reuse the round clock at its original proportions on the taller strips. */
-  .card-cooldown::before {
-    content:""; position:absolute; left:-6.45cqw; top:calc(50% + .4cqw);
-    transform:translateY(-50%) skewX(13deg);
-    width:6.1cqw; height:6.1cqw; border-radius:50%;
-    box-shadow:0 1.3cqw #ffda00,0 -1.3cqw #ffda00;
-    background:var(--frame) -72cqw -58.6cqw / 100cqw 100cqw no-repeat;
+  .card-skills { --y:662; --h:432; aspect-ratio:1254/1230 }
+  .card-skill { padding:0 4cqw; gap:2.55cqw }
+  .skill-heading {
+    display:grid; position:relative;
+    grid-template-columns:max-content 1fr; gap:1.35cqw 3cqw;
+    padding-left:18.4cqw;
   }
-  .card-skill:nth-of-type(2) .card-cooldown::before { top:calc(50% + .85cqw) }
+  #bird-panel .skill-heading h3 { font-size:5.48cqw; grid-column:1/-1 }
+  .skill-range,.card-cooldown { font-size:3.72cqw; justify-self:start; gap:.85cqw }
+  .skill-heading svg { width:4.15cqw; height:4.15cqw }
+  .card-cooldown { padding:.36cqw 1.5cqw; border-width:.4cqw; border-radius:1cqw }
+  .skill-copy { font-size:3.64cqw; line-height:1.17 }
+  .skill-emblem { width:16%; left:0 }
   .card-actions {
     --y:1094; --h:160; aspect-ratio:1254/195;
     clip-path:polygon(0 0,100% 0,100% 65%,96% 95%,4% 95%,0 65%);
