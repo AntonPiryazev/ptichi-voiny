@@ -38,7 +38,7 @@ body.map-only .city-sheet .mapwindow[data-enlarged] {
   touch-action:none;
 }
 .city-sheet #mapworld {
-  background:url(klyuvograd.webp) center/100% 100% no-repeat;
+  background:url(klyuvograd.webp?v=2) center/100% 100% no-repeat;
   transition:none;
 }
 
@@ -88,6 +88,13 @@ body.map-only .city-sheet .mapwindow[data-enlarged] {
   background:linear-gradient(#3f1c34,#1e0a1a 72%);
   text-shadow:0 .12em #130714;
   box-shadow:0 0 0 .13cqw #220a17,0 .29cqw 0 .15cqw #230c1c,0 .57cqw .32cqw #4c190fa8;
+}
+/* На правом берегу подписи над значками оставляют проходы между домами открытыми. */
+.city-sheet .map-stop.label-above { flex-direction:column-reverse }
+.map-stop.label-above svg { padding:.68cqw .53cqw .41cqw }
+.map-stop.label-above span {
+  margin:0 0 -.76cqw;
+  box-shadow:0 0 0 .13cqw #220a17,0 .12cqw 0 .1cqw #230c1c;
 }
 body.large-ui .map-stop { font-size:1.59cqw }
 .city-sheet .map-stop:focus-visible {

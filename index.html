@@ -69,9 +69,9 @@ body.map-only .layout{grid-template-columns:1fr}body.map-only #advisor,body.map-
 header{height:auto;min-height:76px;flex-wrap:wrap;gap:12px;padding:10px 3vw;background:#382032;border-bottom:3px solid #21131d}.brand{transform:none;color:#ffe1a0;letter-spacing:-.7px;font-weight:1000;text-shadow:1px 2px #21131d;gap:5px}.brand i{color:inherit}#logo{width:55px;height:55px;object-fit:contain}header nav{align-items:center;gap:8px}header nav button,header .back-hq{background:linear-gradient(#ffe3a2,#d69b45);color:#39231d;border:2px solid #291820;border-radius:8px;padding:9px 13px;font-weight:900;box-shadow:0 3px #21131d}header nav .active{background:linear-gradient(#ffce65,#e99b2b);color:#39231d;border-color:#291820}header .stats{gap:8px;margin-left:auto;flex-wrap:wrap}header .stats>div{min-width:105px;background:#4b2b40;border:2px solid #b98b59;border-radius:8px;padding:5px 10px;color:#ffe2a5}header .help{margin-left:0}body:not(.map-only) .heading .eyebrow,body:not(.map-only) #roster>.row{display:none}body:not(.map-only) .heading h1{transform:none;color:#ffe1a0;text-shadow:1px 2px #21131d;letter-spacing:0}body:not(.map-only) main{background:#382032} @media(max-width:700px){header{gap:8px}header .stats{margin-left:0}header nav button,header .back-hq{padding:6px 9px}}</style><style>
 body:not(.map-only) main{background:#31192a}
 </style>
-<link rel="preload" href="assets/klyuvograd.webp" as="image" type="image/webp" fetchpriority="low">
+<link rel="preload" href="assets/klyuvograd.webp?v=2" as="image" type="image/webp" fetchpriority="low">
 <link rel="preload" href="assets/oswald-bold-ru.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="assets/klyuvograd-map.css?v=2">
+<link rel="stylesheet" href="assets/klyuvograd-map.css?v=3">
 <link rel="stylesheet" href="assets/schoolyard-art.css"><style>#modal:has(.school-arena){width:min(100vw,152vh,1536px);max-width:100vw;max-height:100dvh;border:0;border-radius:8px;padding:0;background:#301523;overflow:auto}
 #modal:has(.school-arena) #dialogbody{padding:0}
 .school-arena{position:relative;isolation:isolate;width:100%;aspect-ratio:1536/983;background:#713f45 var(--yard) center/100% 100% no-repeat;color:#fff0d7;container-type:inline-size}
@@ -273,9 +273,9 @@ body:not(.map-only) main{background:#31192a}
   <path d="M52 87Q72 78 93 72C100 97 63 109 52 87Z" fill="#ff9e26" opacity=".36"/>
  </g>
 </g>
-<g id="progress-paint" pointer-events="none" aria-hidden="true" visibility="hidden">
+<g id="progress-paint" pointer-events="none" aria-hidden="true">
   <path d="M967 739H1153L1144 794H961Z" fill="#50203d"/>
-  <text id="board-lands" x="1056" y="782" text-anchor="middle" fill="#ffce34" stroke="#1b1020" stroke-width="7" paint-order="stroke" font-size="49" font-weight="1000" font-style="italic">1 / 20</text>
+  <text id="board-lands" x="1056" y="782" text-anchor="middle" fill="#ffce34" stroke="#1b1020" stroke-width="7" paint-order="stroke" font-size="49" font-weight="1000" font-style="italic"></text>
 </g>
 <a href="#home-yard" id="home-photo" class="board-target" data-panel="home" aria-label="Родной двор">
  <path d="M55 164H163A19 19 0 0 1 201 164H309V436H55Z"/>
@@ -416,28 +416,30 @@ function bird(k,mentor=false){if(k===4)return '<span class="finch-portrait" role
 </script><script>
 const $=q=>document.querySelector(q);
 // Координаты центра метки в процентах. Индексы локаций используются в сохранениях.
-const towns=[
-  ['Родной двор',13.3,21.3,0,'Здесь сушится бельё, пахнет хлебом и всегда найдётся место для своей стаи.','flag'],
-  ['Детская площадка',45.3,24.7,1,'В песочнице полно забытых сушек. Местные воробьи готовы спорить за каждую.','swings'],
-  ['Рыночная площадь',74.8,31.5,2,'За прилавками рассыпали зерно. Рыночные задиры уже выставили караул.','market'],
-  ['Старая мусорка',33.1,55.6,1,'Между баками дежурит маленькая стайка. Хорошее место для первого вылета.','bin'],
-  ['Подворотня',60.7,51.9,2,'Узкий проход держат вороны. Держи своих бойцов поближе друг к другу.','arch'],
-  ['Набережная',82.5,66.6,2,'С высокого парапета видно весь канал. Сороки ценят такой обзор.','anchor'],
-  ['Сквер у фонтана',19.6,75.9,1,'Посетители парка оставляют крошки на скамейках. Осталось договориться с охраной.','fountain'],
-  ['Вокзальные крыши',51.1,78.2,2,'Последнее слово на вокзале пока за бандой с часовой башни.','house'],
-  ['Школьный двор',18.4,38.4,1,'После перемены здесь остаются крошки.','flag'],
-  ['Булочная',30.7,21,1,'У дверей пахнет свежим хлебом.','bread'],
-  ['Чердак',61.3,19,1,'Уютное укрытие под старой крышей.','house'],
-  ['Автостанция',85.6,19.1,2,'Местная стая охраняет остановки.','bus'],
-  ['Гаражи',36.3,40.7,1,'Между гаражами можно найти припасы.','garage'],
-  ['Крыша магазина',56.8,37.8,2,'Высокая крыша с хорошим обзором.','van'],
-  ['Переулок',82.5,46.2,1,'Тихий проход между домами.','sprout'],
-  ['Старый мост',13.8,56.4,2,'Переправу охраняет чужая стая.','house'],
-  ['Площадь часов',49.5,62.2,2,'За место у часов идёт борьба.','flag'],
-  ['Кафе',68.8,67,1,'Под столиками всегда есть крошки.','coffee'],
-  ['Тихий двор',32.8,85.4,1,'Укрытие среди деревьев.','house'],
-  ['Промзона',86.2,83.5,2,'Большая территория под контролем ворон.','factory']
-];
+// Номера территорий хранятся в сохранениях. Номер 7 больше не используется.
+const towns={
+  0: ['Родной двор',13.3,21.3,0,'Здесь сушится бельё, пахнет хлебом и всегда найдётся место для своей стаи.','flag'],
+  1: ['Детская площадка',43.5,21.5,1,'В песочнице полно забытых сушек. Местные воробьи готовы спорить за каждую.','swings'],
+  2: ['Рыночная площадь',81.8,22.7,2,'За прилавками рассыпали зерно. Рыночные задиры уже выставили караул.','market','above'],
+  3: ['Старая мусорка',39.9,54.1,1,'Между баками дежурит маленькая стайка. Хорошее место для первого вылета.','bin'],
+  4: ['Подворотня',69.9,45.8,2,'Узкий проход держат вороны. Держи своих бойцов поближе друг к другу.','arch'],
+  5: ['Набережная',78,75.2,2,'С высокого парапета видно весь канал. Сороки ценят такой обзор.','anchor','above'],
+  6: ['Сквер у фонтана',15.9,74.9,1,'Посетители парка оставляют крошки на скамейках. Осталось договориться с охраной.','fountain'],
+  8: ['Школьный двор',18.1,37.4,1,'После перемены здесь остаются крошки.','flag'],
+  9: ['Булочная',33.4,12.7,1,'У дверей пахнет свежим хлебом.','bread'],
+  10: ['Чердак',62.7,19,1,'Уютное укрытие под старой крышей.','house'],
+  11: ['Автостанция',91.7,31.7,2,'Местная стая охраняет остановки.','bus','above'],
+  12: ['Гаражи',36.3,40.7,1,'Между гаражами можно найти припасы.','garage'],
+  13: ['Крыша магазина',56,37.8,2,'Высокая крыша с хорошим обзором.','van'],
+  14: ['Переулок',88.9,51.7,1,'Тихий проход между домами.','sprout'],
+  15: ['Старый мост',8.4,50.1,2,'Переправу охраняет чужая стая.','house'],
+  16: ['Площадь часов',54.4,68.9,2,'За место у часов идёт борьба.','flag'],
+  17: ['Кафе',72.2,62.15,1,'Под столиками всегда есть крошки.','coffee'],
+  18: ['Тихий двор',32.8,85.4,1,'Укрытие среди деревьев.','house'],
+  19: ['Промзона',91.7,79.7,2,'Большая территория под контролем ворон.','factory']
+};
+const townIds=Object.keys(towns).map(Number);
+function ownedTownIds(){return townIds.filter(i=>S.own.includes(i))}
 const mapIcons={
   flag:'M5 22V2m0 2c5-4 9 3 16 0l-3 4 3 4c-7 3-11-4-16 0',
   swings:'M2 21 6 3l4 18M14 21l4-18 4 18M6 3h12m-8 1v10m4-10v10M9 14h6v3H9Z',
@@ -494,8 +496,8 @@ const district = (() => {
    return j;
  }
  function list(j){
-   const lands=new Set(S.own.filter(n=>n!==0)).size;
-   const school=towns.findIndex(t=>t[0]==='Школьный двор');
+   const lands=ownedTownIds().filter(i=>i!==0).length;
+   const school=townIds.find(i=>towns[i][0]==='Школьный двор');
    return [
     [['yard','Утренний облёт','Загляни в Родной двор.',+!!j.day.yard,1],
      ['team','Перекличка','Открой «Мою стаю».',+!!j.day.team,1],
@@ -507,7 +509,7 @@ const district = (() => {
      ['land','Район наш!','Захвати пять территорий помимо Родного двора.',lands,5]],
     [['five','Полный состав','Собери пять птиц в одной стае.',j.best,5],
      ['upgrade','Двор мечты','Улучши все три постройки до уровня 3.',j.high,3],
-     ['king','Хозяин города','Захвати весь город за пределами двора.',lands,towns.length-1]]
+     ['king','Хозяин города','Захвати весь город за пределами двора.',lands,townIds.length-1]]
    ].map((rows,i)=>rows.map(([id,title,goal,n,max])=>{
      const done=(i===0?j.day:i===1?j.week:j).done;
      return {id,title,goal,n:Math.min(n,max),max,done,ready:n>=max&&!done[id]};
@@ -565,18 +567,18 @@ const district = (() => {
 })();
 
 let selected=3,otherTab=false,zoom=1,panX=0,panY=0,B=null,msg='';function save(){district.sync();try{localStorage.setItem('klyuvograd-v1',JSON.stringify(S))}catch{}}
-function mapStop(t,i){
-  const [name,x,y,side,,icon]=t;
+function mapStop(i){
+  const [name,x,y,side,,icon,label]=towns[i];
   const owned=S.own.includes(i);
   const state=owned?'Своя территория':side===1?'Нейтральная территория':'Чужая стая';
   const color=owned?'owned':side===1?'neutral':'enemy';
-  return `<button class="map-stop ${color}" style="left:${x}%;top:${y}%"
+  return `<button class="map-stop ${color}${label==='above'?' label-above':''}" style="left:${x}%;top:${y}%"
     aria-label="${name}. ${state}" onclick="pick(${i})">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${mapIcons[owned?'flag':icon]}"/></svg>
     <span>${name}</span>
   </button>`;
 }
-function render(){$('#pins').innerHTML=towns.map(mapStop).join('');let mine=S.own.includes(selected),t=towns[selected];$('#advisor').innerHTML=`<div class="portrait"><span class="portraitcaption">НАСТАВНИК</span>${bird(0,true)}</div><div class="adbody"><h3>${S.intro?'Гриша Кривоклюв':t[0]}</h3><p>${S.intro?'«Салага, думаешь, город людской? Ха! Каждый двор тут держит своя стая. Собирай пернатых — пора отвоевать себе место!»':t[4]+' '+(mine?'Это территория твоей стаи.':'За захват — '+reward(selected)+' крошек.')}</p><button class="yellow" onclick="${S.intro?'pick(3)':mine?"tab('gang')":'battle()'}">${S.intro?'Осмотреть мусорку':mine?'Собрать стаю':'Начать бой'}</button></div>`;$('#cards').innerHTML=otherTab?flockBook():species.map((n,k)=>`<button class="card" onclick="info(${k})"><div class="thumb" style="--c:${colors[k]}">${bird(k)}</div><div><b>${n}</b><small>${roles[k]}</small></div></button>`).join('');}
+function render(){$('#pins').innerHTML=townIds.map(mapStop).join('');let mine=S.own.includes(selected),t=towns[selected];$('#advisor').innerHTML=`<div class="portrait"><span class="portraitcaption">НАСТАВНИК</span>${bird(0,true)}</div><div class="adbody"><h3>${S.intro?'Гриша Кривоклюв':t[0]}</h3><p>${S.intro?'«Салага, думаешь, город людской? Ха! Каждый двор тут держит своя стая. Собирай пернатых — пора отвоевать себе место!»':t[4]+' '+(mine?'Это территория твоей стаи.':'За захват — '+reward(selected)+' крошек.')}</p><button class="yellow" onclick="${S.intro?'pick(3)':mine?"tab('gang')":'battle()'}">${S.intro?'Осмотреть мусорку':mine?'Собрать стаю':'Начать бой'}</button></div>`;$('#cards').innerHTML=otherTab?flockBook():species.map((n,k)=>`<button class="card" onclick="info(${k})"><div class="thumb" style="--c:${colors[k]}">${bird(k)}</div><div><b>${n}</b><small>${roles[k]}</small></div></button>`).join('');}
 function flockBook(){
   const slots=S.lineup.map((k,i)=>{
     const empty=k===null;
@@ -629,6 +631,7 @@ function toggleBird(k){
 }
 function tab(n){district.refresh(n==='gang'?'team':'map');pickedSlot=null;otherTab=n==='gang';$('.layout').hidden=otherTab;$('#roster').hidden=!otherTab;document.body.classList.toggle('map-only',!otherTab);$('.heading h1').textContent=otherTab?'Моя стая':'Карта города';$('#roster h2').textContent='Моя стая';$('.rosterlink').hidden=otherTab;render()}
 function pick(i){
+  if(!towns[i])return;
   if(i===0){district.refresh('yard');return openHomeYard('map')}
   S.intro=false;selected=i;save();render();if(!otherTab){const t=towns[i],mine=S.own.includes(i);show(xbtn+'<h2>'+t[0]+'</h2><p>'+t[4]+'</p><p class="hint">'+(mine?'Территория твоей стаи.':'Награда за захват: '+reward(i)+' крошек.')+'</p><button class="yellow" onclick="'+(mine?'closeD()':'battle()')+'">'+(mine?'На карту':'Начать бой')+'</button>'+(t[0]==='Школьный двор'?(mine?'<button class="yellow" onclick="SchoolGame.start()">Тренировка во дворе</button>':'')+'<details><summary>Панель разработчика</summary><button class="alt" onclick="SchoolGame.start(true)">Тестовый бой</button></details>':''))}}function reward(i){return towns[i][3]===1?18:32}function show(h){$('#dialogbody').innerHTML=h;if(!$('#modal').open)$('#modal').showModal()}function closeD(){if(B)return;$('#modal').close()}const xbtn='<button class="quiet" onclick="closeD()" aria-label="Закрыть">×</button>';
 function guide(){show(xbtn+'<h2>Как играть</h2><p>Займи все районы Клювограда. Выбери метку на карте и начни бой. На доске открой «Стая», чтобы выбрать птиц для боя.</p><p>Каждый отряд один раз за раунд может пройти до двух клеток, атаковать врага в пределах дальности или встать в защиту. Нажми на подсвеченную клетку или цель. Защита вдвое уменьшает урон до следующего хода.</p><p>После боя птицы возвращаются в стаю с полным здоровьем. Прогресс сохраняется в этом браузере.</p><button class="yellow" onclick="closeD()">Понятно</button>')}
@@ -774,7 +777,7 @@ function draw(){let u=B.all[B.turn];if(B.school){drawSchool(u);return}let mov=mo
 function act(p){if(!B||B.busy)return;let u=B.all[B.turn];if(u.enemy)return;let a=B.all.find(a=>a.h>0&&a.pos===p);if(a&&a.enemy&&dist(u.pos,p)<=range[u.k]){if(B.school)return schoolAction(u,p,a);msg=hit(u,a)}else if(!a&&moves(u).includes(p)){if(B.school)return schoolAction(u,p,null);u.pos=p;msg=species[u.k]+' занимает позицию.'}else{msg=a&&!a.enemy?desc[a.k]:'Слишком далеко. Выбери подсвеченную клетку.';draw();return}advance()}
 function guard(){if(!B||B.busy)return;let u=B.all[B.turn];if(u.enemy)return;u.guard=true;msg=species[u.k]+' встаёт в защиту.';advance()}
 function advance(){for(let side of [true,false])if(!B.all.some(a=>a.h>0&&a.enemy===side))return finish(side,false);do{B.turn=(B.turn+1)%B.all.length;if(!B.turn)B.round++}while(B.all[B.turn].h<=0);let u=B.all[B.turn];u.guard=false;draw();if(u.enemy){let ref=B;setTimeout(()=>{if(B!==ref)return;let targets=B.all.filter(a=>a.h>0&&!a.enemy).sort((a,b)=>dist(u.pos,a.pos)-dist(u.pos,b.pos)||a.h-b.h),t=targets[0];if(dist(u.pos,t.pos)<=range[u.k]){if(B.school)return schoolAction(u,t.pos,t);msg=hit(u,t)}else{let m=moves(u).sort((a,b)=>dist(a,t.pos)-dist(b,t.pos));if(m.length){if(B.school)return schoolAction(u,m[0],null);u.pos=m[0]}msg=species[u.k]+' противника меняет позицию.'}advance()},550)}}
-function finish(win,retreat){let bonus=win&&B.all.some(a=>!a.enemy&&a.k===3&&a.h>0)?6:0;B=null;if(win){S.own.push(selected);S.money+=reward(selected)+bonus;save()}render();show(xbtn+'<div class="unitpic">'+bird(0,true)+'</div><h2>'+(S.own.length===towns.length?'Клювоград твой!':win?'Территория захвачена!':retreat?'Стая отступила':'Соперник удержал район')+'</h2><p>'+(win?towns[selected][0]+' теперь под твоим крылом. Награда — '+(reward(selected)+bonus)+' крошек.':'Все птицы вернулись в родной двор. Можно изменить состав и попробовать снова.')+'</p><button class="yellow" onclick="closeD()">На карту</button>')}
+function finish(win,retreat){let bonus=win&&B.all.some(a=>!a.enemy&&a.k===3&&a.h>0)?6:0;B=null;if(win){S.own.push(selected);S.money+=reward(selected)+bonus;save()}render();show(xbtn+'<div class="unitpic">'+bird(0,true)+'</div><h2>'+(ownedTownIds().length===townIds.length?'Клювоград твой!':win?'Территория захвачена!':retreat?'Стая отступила':'Соперник удержал район')+'</h2><p>'+(win?towns[selected][0]+' теперь под твоим крылом. Награда — '+(reward(selected)+bonus)+' крошек.':'Все птицы вернулись в родной двор. Можно изменить состав и попробовать снова.')+'</p><button class="yellow" onclick="closeD()">На карту</button>')}
 $('#modal').addEventListener('cancel',e=>{if(B)e.preventDefault()});render();
 </script><script>let campaignExists = false;
 try { campaignExists = !!localStorage.getItem('klyuvograd-v1'); } catch {}
@@ -840,9 +843,8 @@ function newCampaign() {
 openHQ();
 </script><script>function refreshBoard(){
   district.refresh();
-  const count=S.own.length,total=towns.length;
+  const count=ownedTownIds().length,total=townIds.length;
   $('#board-lands').textContent=count+' / '+total;
-  $('#progress-paint').setAttribute('visibility',count===1&&total===20?'hidden':'visible');
   $('.board-target[data-panel="map"]').setAttribute('aria-label','Карта города. Под крылом стаи '+count+' из '+total);
 }
 // One screen pixel in the board's SVG coordinates, including zoom and display density.
