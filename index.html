@@ -131,7 +131,7 @@ body:not(.map-only) main{background:#31192a}
 @media(max-width:620px){#district .job-tabs{grid-template-columns:repeat(2,1fr)}#district .job-meter{flex-basis:60px}#district .job-list{padding:4px 10px}#district header{padding:11px 9px}}
 @media(max-width:620px),(max-height:520px){#district,#district button{font-size:14px}#district h3{font-size:17px}#district button,#district .job-tabs button{padding:8px 6px}}
 @media(max-height:520px){#district header{padding:6px 12px}#district h2{font-size:26px}#district .job-tabs{padding:9px}#district article,#district .job-meta{padding:7px 0}#district .job-list{margin:0 9px 8px}}
-</style><link rel="stylesheet" href="assets/new-campaign.css"><link rel="stylesheet" href="assets/home.css?v=home3"><script defer src="assets/home.js?v=home2"></script><link rel="stylesheet" href="assets/baton.css?v=3">
+</style><link rel="stylesheet" href="assets/new-campaign.css"><link rel="stylesheet" href="assets/home.css?v=home3"><script defer src="assets/home.js?v=campaign1"></script><link rel="stylesheet" href="assets/baton.css?v=3">
 <link rel="stylesheet" href="assets/settings.css?v=3">
 <link rel="stylesheet" href="assets/pause.css?v=1">
 <link rel="stylesheet" href="assets/hq-motion.css?v=2">
@@ -412,9 +412,10 @@ body:not(.map-only) main{background:#31192a}
       <button onclick="scaleMap(-1)" aria-label="Уменьшить карту">−</button>
     </div>
   </section>
-  <aside id="advisor"></aside></div><section id="roster"><div class="row"><h2>Моя стая</h2><button class="rosterlink" onclick="tab('gang')">Управление стаей ›</button></div><div class="cards" id="cards"></div></section></main><dialog id="bird-layer" aria-labelledby="card-name"><div id="bird-panel"></div></dialog><dialog id="modal"><div id="dialogbody"></div></dialog><script>
+  <aside id="advisor"></aside></div><section id="roster"><div class="row"><h2>Моя стая</h2><button class="rosterlink" onclick="tab('gang')">Управление стаей ›</button></div><div class="cards" id="cards"></div></section></main><dialog id="bird-layer" aria-labelledby="card-name"><div id="bird-panel"></div></dialog><dialog id="modal"><div id="dialogbody"></div></dialog><script src="assets/campaign-content.js?v=1"></script><script src="assets/campaign-progress.js?v=1"></script><script>
 const species=['Голубь','Воробей','Ворона','Сорока','Снегирь'],roles=['Боец','Налётчик','Стрелок','Диверсант','Заводила'], colors=['#68b7ad','#e6ab65','#9e8ab9','#78a8c0','#f17b47'];
-function bird(k,mentor=false){if(k===4)return '<span class="finch-portrait" role="img" aria-label="Снегирь"></span>';let p=[['#889aa9','#506174','#c2ced1','#4b928b'],['#b5804e','#79513b','#ebc397','#9c623c'],['#515464','#323545','#86889a','#52566c'],['#475c70','#263a49','#ecede1','#639392']][k],ink='#202b36';return `<svg viewBox="0 0 180 135" aria-hidden="true"><g stroke="${ink}" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"><path fill="${p[1]}" d="m52 92-41 19 29 1-13 9 44-5 24-19Z"/><path fill="${p[0]}" d="M37 134q-3-31 16-52l-7 1 17-20-5 1 18-21q0-22 17-31l-4-7 13 5 1-8 9 8q28-3 40 19 10 18-1 35l8 3-10 5 8 4-10 3q12 29-8 55Z"/><path fill="${p[3]}" stroke="none" d="M78 53q12 22 32 22 19 0 33-11l-4 10 9 1-12 8 7 2-14 6 5 3-18 2-6 7-5-7-10 5-2-9-11 0 3-8-12-5 7-3-7-12Z"/><path fill="${p[2]}" stroke="none" d="M113 105q25-4 35-20 1 24-12 49h-38Z"/><path fill="${p[1]}" d="M76 78q21 6 15 22-4 17-31 26l4-9-17 8 8-12-18 7q8-30 26-40"/><path fill="none" stroke="${p[0]}" stroke-width="5" d="m53 104 17-15m-12 21 21-16"/><path fill="${mentor?'#a783a9':p[2]}" d="M106 38q9-14 24 0l-2 17q-16 8-24-5Z"/><path fill="#fff5ce" d="m108 37 22 4q-5 14-15 11-8-3-7-15Z"/><circle cx="122" cy="44" r="3.6" fill="${ink}" stroke="none"/><path fill="${p[1]}" d="m100 28 33 8-4 6-28-8Z"/><path fill="#ecaa55" d="m138 43 12-6 21 13-13 1-4 6-16-5Z"/><path fill="#c47d43" d="m140 52 15 5 7-4-8 11-13-5Z"/>${mentor?'<path fill="none" stroke="#755373" d="m108 56 5 3m4-1 5 1"/><path fill="#d99156" d="m77 64 14 9-5 7-15-9Z"/><path stroke-width="2" d="m77 68 3 2m4 0 2 2"/>':''}<path fill="none" stroke="${p[1]}" stroke-width="2" d="m94 16 6 3m6-4 6 2m-5 97 4 4 3-5m14-14 2 4 3-5"/></g></svg>`}
+species.push(...CampaignContent.extra.map(b=>b.name));roles.push(...CampaignContent.extra.map(b=>b.role));colors.push(...CampaignContent.extra.map(b=>b.body));
+function bird(k,mentor=false){if(k>=5)return '<span class="campaign-sprite bird-'+k+'" role="img" aria-label="'+species[k]+'"></span>';if(k===4)return '<span class="finch-portrait" role="img" aria-label="Снегирь"></span>';let p=[['#889aa9','#506174','#c2ced1','#4b928b'],['#b5804e','#79513b','#ebc397','#9c623c'],['#515464','#323545','#86889a','#52566c'],['#475c70','#263a49','#ecede1','#639392']][k],ink='#202b36';return `<svg viewBox="0 0 180 135" aria-hidden="true"><g stroke="${ink}" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"><path fill="${p[1]}" d="m52 92-41 19 29 1-13 9 44-5 24-19Z"/><path fill="${p[0]}" d="M37 134q-3-31 16-52l-7 1 17-20-5 1 18-21q0-22 17-31l-4-7 13 5 1-8 9 8q28-3 40 19 10 18-1 35l8 3-10 5 8 4-10 3q12 29-8 55Z"/><path fill="${p[3]}" stroke="none" d="M78 53q12 22 32 22 19 0 33-11l-4 10 9 1-12 8 7 2-14 6 5 3-18 2-6 7-5-7-10 5-2-9-11 0 3-8-12-5 7-3-7-12Z"/><path fill="${p[2]}" stroke="none" d="M113 105q25-4 35-20 1 24-12 49h-38Z"/><path fill="${p[1]}" d="M76 78q21 6 15 22-4 17-31 26l4-9-17 8 8-12-18 7q8-30 26-40"/><path fill="none" stroke="${p[0]}" stroke-width="5" d="m53 104 17-15m-12 21 21-16"/><path fill="${mentor?'#a783a9':p[2]}" d="M106 38q9-14 24 0l-2 17q-16 8-24-5Z"/><path fill="#fff5ce" d="m108 37 22 4q-5 14-15 11-8-3-7-15Z"/><circle cx="122" cy="44" r="3.6" fill="${ink}" stroke="none"/><path fill="${p[1]}" d="m100 28 33 8-4 6-28-8Z"/><path fill="#ecaa55" d="m138 43 12-6 21 13-13 1-4 6-16-5Z"/><path fill="#c47d43" d="m140 52 15 5 7-4-8 11-13-5Z"/>${mentor?'<path fill="none" stroke="#755373" d="m108 56 5 3m4-1 5 1"/><path fill="#d99156" d="m77 64 14 9-5 7-15-9Z"/><path stroke-width="2" d="m77 68 3 2m4 0 2 2"/>':''}<path fill="none" stroke="${p[1]}" stroke-width="2" d="m94 16 6 3m6-4 6 2m-5 97 4 4 3-5m14-14 2 4 3-5"/></g></svg>`}
 // A projected city with hand-drawn roofs, courtyards, trees and a canal.
 </script><script src="assets/city-route.js?v=1"></script><script>
 const $=q=>document.querySelector(q);
@@ -472,7 +473,7 @@ function restoreLineup(state){
   });
   delete state.qty;
 }
-restoreLineup(S);
+restoreLineup(S);CampaignProgress.ensure(S);
 // Local calendar dates, including weeks that cross New Year.
 const district = (() => {
  const groups=['Мелкие делишки','Серьёзные дела','Дела района','Особый заказ'];
@@ -533,7 +534,7 @@ const district = (() => {
    <div class="job-tabs">${groups.map((label,i)=>`<button data-group="${i}" aria-pressed="${page===i}">${label}${all[i].some(t=>t.ready)?'<b aria-label="Есть выполненные задания">!</b>':''}</button>`).join('')}</div>
    <div class="job-list"><div class="job-meta">${notes[page]} <strong>${rows.filter(t=>t.done[t.id]).length} / ${rows.length}</strong></div>
    ${rows.map(t=>`<article><div><h3>${t.title}</h3><span>${t.goal}</span></div>
-   ${t.done[t.id]?'<strong class="reported">✓ Готово</strong>':t.ready?`<button data-report="${t.id}" aria-label="Отметить задание «${t.title}»">Отметить</button>`:`<div class="job-meter">${t.n} / ${t.max}<i style="--pct:${100*t.n/t.max}%"></i></div>`}</article>`).join('')}</div>`;
+   ${t.done[t.id]?'<strong class="reported">✓ Готово</strong>':t.ready?`<button data-report="${t.id}" aria-label="Получить награду за задание «${t.title}»">+${[10,40,65,100][page]} крошек${page?' · ✦1':''}</button>`:`<div class="job-meter">${t.n} / ${t.max}<i style="--pct:${100*t.n/t.max}%"></i></div>`}</article>`).join('')}</div>`;
  }
  dlg.onclick=e=>{
    const button=e.target.closest('button');
@@ -545,6 +546,7 @@ const district = (() => {
      if(task?.ready){
        task.done[task.id]=true;
        if(page===0)j.week.reports++;
+       S.money+=[10,40,65,100][page];if(page>=1)S.badges=(S.badges||0)+1;
        save();
      }
    }
@@ -570,7 +572,7 @@ const district = (() => {
  }};
 })();
 
-let selected=CityRoute.school,otherTab=false,zoom=1,panX=0,panY=0,B=null,msg='';function save(){district.sync();try{localStorage.setItem('klyuvograd-v1',JSON.stringify(S))}catch{}}
+let selected=CityRoute.school,otherTab=false,zoom=1,panX=0,panY=0,B=null,msg='';function save(){CampaignProgress.ensure(S);district.sync();try{localStorage.setItem('klyuvograd-v1',JSON.stringify(S))}catch{}}
 function mapStop(i){
   const [name,x,y,side,,icon,label]=towns[i];
   const owned=S.own.includes(i);
@@ -597,12 +599,12 @@ function flockBook(){
     return `<button class="${empty?'vacancy':'squad-bird'}" ${empty?'':'data-species="'+k+'"'} aria-label="${label}" title="${label}" aria-pressed="${pickedSlot===i}" onclick="selectFlockSlot(${i})"><b aria-hidden="true">${empty?(pickedSlot===i?'✓':'+'):'−'}</b></button>`;
   }).join('');
   const birds=species.map((name,k)=>{
-    const active=S.lineup.includes(k);
-    return `<button class="collection-bird" aria-haspopup="dialog" data-species="${k}" aria-label="${name}${active?', в стае':''}" onclick="chooseFromCollection(${k})"><span aria-hidden="true">${name}</span>${active?'<b aria-hidden="true">✓</b>':''}</button>`;
+    const active=S.lineup.includes(k),have=CampaignProgress.owned(S,k),level=S.birds[k]?.level;
+    return `<button class="collection-bird ${k>=5?'campaign-new':''} ${have?'':'campaign-locked'}" aria-haspopup="dialog" data-species="${k}" aria-label="${name}${active?', в стае':''}" onclick="chooseFromCollection(${k})"><span aria-hidden="true">${name}</span>${active?'<b aria-hidden="true">✓</b>':!have?'<b aria-hidden="true">⌑</b>':''}${have?'<small class="campaign-rank">'+level+' ур.</small>':''}</button>`;
   }).join('');
   return `<section class="flock-book" aria-label="Моя стая">
     <button class="book-back" aria-label="К доске" onclick="enterCity()"></button>
-    <div class="book-line" role="group" aria-label="Действующая стая">${slots}</div>
+    ${CampaignProgress.wallet()}<div class="book-line" role="group" aria-label="Действующая стая">${slots}</div>
     ${pickedSlot!==null?'<div class="slot-prompt" role="status">Выбери птицу внизу</div>':''}
     <div class="book-grid" role="group" aria-label="Птицы">${birds}${'<span role="img" aria-label="Неизвестная птица" class="unknown-bird"></span>'.repeat(20-species.length)}</div>
   </section>`;
@@ -619,7 +621,7 @@ function selectFlockSlot(i){
   document.querySelectorAll('.book-line button')[i]?.focus({preventScroll:true});
 }
 function placeBird(k,slot){
-  if(slot<0||S.lineup[slot]!==null)return;
+  if(slot<0||S.lineup[slot]!==null||!CampaignProgress.owned(S,k))return;
   const previous=S.lineup.indexOf(k);
   if(previous>=0)S.lineup[previous]=null;
   S.lineup[slot]=k;
@@ -628,7 +630,7 @@ function placeBird(k,slot){
   render();
 }
 function chooseFromCollection(k){
-  if(pickedSlot===null){info(k);return}
+  if(pickedSlot===null||!CampaignProgress.owned(S,k)){info(k);return}
   placeBird(k,pickedSlot);
   document.querySelector('.collection-bird[data-species="'+k+'"]')?.focus({preventScroll:true});
 }
@@ -637,14 +639,14 @@ function toggleBird(k){
     S.lineup[S.lineup.indexOf(k)]=null;
     save();
     render();
-  }else placeBird(k,S.lineup.indexOf(null));
+  }else if(CampaignProgress.owned(S,k))placeBird(k,S.lineup.indexOf(null));
   hideBird();
 }
 function tab(n){district.refresh(n==='gang'?'team':'map');pickedSlot=null;otherTab=n==='gang';$('.layout').hidden=otherTab;$('#roster').hidden=!otherTab;document.body.classList.toggle('map-only',!otherTab);$('.heading h1').textContent=otherTab?'Моя стая':'Карта города';$('#roster h2').textContent='Моя стая';$('.rosterlink').hidden=otherTab;render()}
 function pick(i){
   if(B||!towns[i]||!CityRoute.canVisit(i))return;
   if(i===0){district.refresh('yard');return openHomeYard('map')}
-  S.intro=false;selected=i;save();render();if(!otherTab){const t=towns[i],mine=S.own.includes(i);show(xbtn+'<h2>'+t[0]+'</h2><p>'+t[4]+'</p><p class="hint">'+(mine?'Территория твоей стаи.':'Награда за захват: '+reward(i)+' крошек.')+'</p><button class="yellow" onclick="'+(mine?'closeD()':'battle()')+'">'+(mine?'На карту':'Начать бой')+'</button>'+(i===CityRoute.school?(mine?'<button class="yellow" onclick="SchoolGame.start()">Тренировка во дворе</button>':'')+'<details><summary>Панель разработчика</summary><button class="alt" onclick="SchoolGame.start(true)">Тестовый бой</button></details>':''))}}function reward(i){return towns[i][3]===1?18:32}function show(h){$('#dialogbody').innerHTML=h;if(!$('#modal').open)$('#modal').showModal()}function closeD(){if(B)return;$('#modal').close()}const xbtn='<button class="quiet" onclick="closeD()" aria-label="Закрыть">×</button>';
+  S.intro=false;selected=i;save();render();if(!otherTab){const t=towns[i],mine=S.own.includes(i);show(xbtn+'<h2>'+t[0]+'</h2>'+CampaignProgress.wallet()+'<p>'+t[4]+'</p><p class="hint">'+(mine?'Территория твоей стаи.':'Награда за захват: '+reward(i)+' крошек.')+'</p><button class="yellow" onclick="'+(mine?'closeD()':'battle()')+'">'+(mine?'На карту':'Начать бой')+'</button>'+(mine?'<button class="yellow" onclick="SchoolGame.start()">Тренировка</button>':'')+'<details><summary>Панель разработчика</summary><button class="alt" onclick="SchoolGame.start(true)">Тестовый бой</button></details>')}}function reward(i){return CampaignProgress.crumbs(i)}function show(h){$('#dialogbody').innerHTML=h;if(!$('#modal').open)$('#modal').showModal()}function closeD(){if(B)return;$('#modal').close()}const xbtn='<button class="quiet" onclick="closeD()" aria-label="Закрыть">×</button>';
 function guide(){show(xbtn+'<h2>Как играть</h2><p>Займи все районы Клювограда. Начни со Школьного двора. После каждой победы красный пунктир покажет путь к следующей территории. На доске открой «Стая», чтобы выбрать птиц для боя.</p><p>Каждый отряд один раз за раунд может пройти до двух клеток, атаковать врага в пределах дальности или встать в защиту. Нажми на подсвеченную клетку или цель. Защита вдвое уменьшает урон до следующего хода.</p><p>После боя птицы возвращаются в стаю с полным здоровьем. Прогресс сохраняется в этом браузере.</p><button class="yellow" onclick="closeD()">Понятно</button>')}
 function transform(){$('.mapwindow').toggleAttribute('data-enlarged',zoom>1);let x=($('.mapwindow').clientWidth*(zoom-1))/2,y=($('.mapwindow').clientHeight*(zoom-1))/2;panX=Math.max(-x,Math.min(x,panX));panY=Math.max(-y,Math.min(y,panY));$('#mapworld').style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')'}function scaleMap(d){zoom=Math.max(1,Math.min(4,zoom+d*.5));transform()}let drag=null;$('.mapwindow').onpointerdown=e=>{if(zoom<=1||e.target.closest('button'))return;drag=[e.clientX-panX,e.clientY-panY];e.currentTarget.setPointerCapture(e.pointerId)};$('.mapwindow').onpointermove=e=>{if(drag){panX=e.clientX-drag[0];panY=e.clientY-drag[1];transform()}};$('.mapwindow').onpointerup=$('.mapwindow').onpointercancel=()=>drag=null;
 const schoolCols = 14, schoolRows = 9;
@@ -784,8 +786,8 @@ function drawSchool(active) {
 const dist=(a,b)=>B?.school?schoolDistance(a,b):Math.abs(a%6-b%6)+Math.abs(Math.floor(a/6)-Math.floor(b/6));function unit(k,n,pos,enemy){return {k,h:n*hp[k],pos,enemy,guard:false}}
 function battle(){
   if(B||!towns[selected]||!CityRoute.canVisit(selected)||S.own.includes(selected))return;
-  if(selected===CityRoute.school)return SchoolGame.start();
-  let hard=towns[selected][3]===2,foes=hard?[[2,2],[0,2],[selected===5?3:1,3]]:selected===3?[[1,2],[0,1]]:[[1,3],[3,1]];const school=towns[selected][0]==='Школьный двор';let u=S.lineup.filter(k=>k!==null&&k<4).map((k,i)=>unit(k,1,school?(1+i*2)*schoolCols+1:i*6,false)),v=foes.map(([k,n],i)=>unit(k,n,school?(2+i*3)*schoolCols+schoolCols-2:5+i*6,true));if(!u.length){show(xbtn+'<h2>Стая пуста</h2><p>Выбери в стаю хотя бы одну птицу, готовую к бою.</p><button class="yellow" onclick="closeD();tab(\'gang\')">К стае</button>');return}B={school,all:u.flatMap((a,i)=>v[i]?[a,v[i]]:[a]).concat(v.slice(u.length)),turn:0,round:1};msg='Выбери клетку для движения или цель для атаки.';draw()}
+  return SchoolGame.start();
+}
 function moves(u){let seen=new Set([u.pos]),q=[u.pos];for(let n=0;n<(B.school?3:2);n++){let next=[];for(let p of q)for(let t=0;t<(B.school?schoolRows*schoolCols:24);t++)if(!seen.has(t)&&dist(p,t)===1&&!B.all.some(a=>a.h>0&&a.pos===t)){seen.add(t);next.push(t)}q=next}seen.delete(u.pos);return [...seen]}
 function hit(u,v){let count=Math.ceil(u.h/hp[u.k]),d=Math.max(1,Math.round(atk[u.k]*count*(u.k===1?1+.12*(count-1):1)*(v.k===0?.7:1)*(v.guard?.5:1)));v.h=Math.max(0,v.h-d);return species[u.k]+' атакует. '+species[v.k]+' получает '+d+' урона.'}
 function draw(){let u=B.all[B.turn];if(B.school){drawSchool(u);return}let mov=moves(u);show('<div class="small">БОЙ ЗА ТЕРРИТОРИЮ · РАУНД '+B.round+'</div><h2>'+towns[selected][0]+'</h2><p class="hint">'+(u.enemy?'Ход соперника':'Твой ход')+' · '+species[u.k]+' · Дальность '+range[u.k]+'</p><div class="field">'+Array.from({length:24},(_,i)=>{let a=B.all.find(a=>a.h>0&&a.pos===i);return `<button aria-label="${a?(a.enemy?'Враг ':'Союзник ')+species[a.k]+', здоровье '+a.h:'Клетка '+(i+1)}" class="tile ${a?.enemy?'enemy':''} ${a===u?'current':''} ${mov.includes(i)&&!u.enemy?'step':''}" onclick="act(${i})">${a?bird(a.k)+'<small>'+(a.enemy?'×'+Math.ceil(a.h/hp[a.k])+' · ':'')+'♥'+a.h+'</small>':''}</button>`}).join('')+'</div><p class="log">'+msg+'</p><div class="actions"><button class="yellow" '+(u.enemy?'disabled':'')+' onclick="guard()">Защита</button><button class="alt" onclick="finish(false,true)">Отступить</button></div>')}
@@ -850,7 +852,7 @@ function beginCampaign() {
 }
 function newCampaign() {
   closeD();
-  S = structuredClone(start);
+  S = structuredClone(start);CampaignProgress.ensure(S);
   CityRoute.cancelReveal();
   selected = CityRoute.school;
   zoom = 1;
@@ -887,15 +889,16 @@ document.querySelectorAll('.board-target').forEach(target=>{
     event.preventDefault();
     if(target.dataset.panel==='district') district.open();
     else if(target.dataset.panel==='home'){district.refresh('yard');openHomeYard()}
-    else if(target.dataset.panel==='shop') show('<section class="shop-note"><svg viewBox="0 0 780 875" role="img" aria-label="Магазин"><clipPath id="vendor-frame"><rect width="780" height="875"/></clipPath><image clip-path="url(#vendor-frame)" x="-72" href="assets/board-photos.svg" width="1774" height="887"/></svg><p>Магазин скоро откроется!<br>Голубь ещё раскладывает товар.</p><button onclick="closeD()">К доске</button></section>');
+    else if(target.dataset.panel==='shop') CampaignProgress.shop();
     else visitPanel(target.dataset.panel);
   });
   target.addEventListener('keydown',event=>{
     if(event.key===' '){event.preventDefault();if(!event.repeat)target.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))}
   });
 });
-</script><link rel="stylesheet" href="assets/school-tactics.css?v=skills1"><script src="assets/yard-simple.js?v=skills1"></script><script src="assets/yard-simple-ui.js?v=route1"></script>
+</script><link rel="stylesheet" href="assets/school-tactics.css?v=skills1"><script src="assets/yard-simple.js?v=campaign1"></script><script src="assets/yard-simple-ui.js?v=campaign1"></script>
 <link rel="stylesheet" href="assets/bullfinch.css?v=cards3"><link rel="stylesheet" href="assets/yard-cards.css?v=cards3"><link rel="stylesheet" href="assets/yard-comic.css?v=skills1">
 <link rel="stylesheet" href="assets/bird-card.css?v=2">
-<script src="assets/bird-card.js?v=2"></script>
+<script src="assets/bird-card.js?v=campaign1"></script>
 </body></html>
+<link rel="stylesheet" href="assets/campaign-art.css?v=1">

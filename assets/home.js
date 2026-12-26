@@ -11,14 +11,16 @@ const openHomeYard = (() => {
 
   // Use the same unlocked collection as flockBook, independent of the combat lineup.
   function stroll(field, scene) {
-    const guests = species.map((name,k)=>{
+    CampaignProgress.ensure(S);
+    const residents=species.map((name,k)=>({name,k})).filter(({k})=>CampaignProgress.owned(S,k));
+    const guests = residents.map(({name,k},i)=>{
       const el=document.createElement('div');
       el.className='yard-guest';
       el.setAttribute('role','img');
       el.setAttribute('aria-label',name);
       el.innerHTML=`<i class="school-bird bird-${k}"></i>`;
       field.append(el);
-      return {el,x:15+k*17,y:[78,89,76,85,78][k],pause:k*.38,walking:false};
+      return {el,x:10+(i%7)*13,y:72+Math.floor(i/7)*9+(i%2)*4,pause:i*.38,walking:false};
     });
     let last=0,id;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -98,7 +100,8 @@ const openHomeYard = (() => {
           ? icon(item,level)+`<strong>${level}</strong><span>${item.name}</span>`
           : '<b>+</b><span>'+item.name+'</span>';
       }
-      function apply(level,hidden=false){
+      function apply(level,hidden=false,price=0){
+        if(S.money<price)return;S.money-=price;
         S.buildings={...S.buildings,[item.key]:hidden?0:level};
         S.storedBuildings={...S.storedBuildings,[item.key]:hidden?level:0};
         save();
@@ -112,6 +115,7 @@ const openHomeYard = (() => {
         const next=restore?stored:level+1;
         const full=level===maxLevel;
         const action=restore?'Вернуть':level?'Улучшить':'Построить';
+        const price=restore?0:CampaignProgress.buildingPrice(next);
         card.innerHTML=`<h3 id="build-name">${item.name}</h3>
           <div class="build-preview">
             ${level?icon(item,level):''}
@@ -119,11 +123,11 @@ const openHomeYard = (() => {
             ${full?'':icon(item,next)}
           </div>
           <strong>Уровень ${level||next}${level&&!full?' → '+next:''} из ${maxLevel}</strong>
-          <p>${full?'Достигнут максимальный уровень.':restore?'Уровень сохранён.':level?'Улучшение бесплатно.':'Строительство бесплатно.'} Бонусы появятся позже.</p>
-          <div><button autofocus>Назад</button>${full?'':'<button class="upgrade">'+action+'</button>'}</div>
+          <p>${full?'Достигнут максимальный уровень.':restore?'Уровень сохранён.':price+' крошек.'} ${CampaignProgress.buildingBenefit(item.key,full?level:next)}. Баланс: ${S.money} крошек.</p>
+          <div><button autofocus>Назад</button>${full?'':'<button class="upgrade" '+(S.money<price?'disabled':'')+'>'+action+'</button>'}</div>
           ${level?'<button class="store-site">Убрать с сохранением уровня</button>':''}`;
         card.querySelector('button').onclick=()=>card.close();
-        if(!full)card.querySelector('.upgrade').onclick=()=>apply(next);
+        if(!full)card.querySelector('.upgrade').onclick=()=>apply(next,false,price);
         if(level)card.querySelector('.store-site').onclick=()=>apply(level,true);
         card.showModal();
       };
