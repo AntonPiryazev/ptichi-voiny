@@ -60,8 +60,10 @@ const props=[
 ];
 function scenery(){
  if(levelId!==CityRoute.school)return [...g.blocks].map(cell=>{
-  const {x,y}=point(cell);const theme=location()[2],tone={bridge:'#81939a',park:'#547c50',quiet:'#6b853e',clock:'#9e8a77',trash:'#49766b',garage:'#a56a46',bakery:'#be8855',play:'#d8a44a',attic:'#825e4c',roof:'#72858f',alley:'#966447',market:'#bd8b59',station:'#618598',lane:'#8f6e5d',cafe:'#a87449',waterfront:'#7799aa',factory:'#7d7076'}[theme]||'#bba48a';
-  return '<g pointer-events="none" transform="translate('+x+' '+y+')"><ellipse rx="39" ry="15" fill="#24172b88"/><path d="M-31 -40L7 -55 33 -39 31 -2 0 10 -31 -3Z" fill="'+tone+'" stroke="#2a1826" stroke-width="4"/><path d="M-31 -40L0 -25 33 -39 7 -55Z" fill="#f3d9a9" stroke="#291828" stroke-width="3"/><path d="M0 -25V10M-22 -18L-8 -11M10 -12L24 -20" fill="none" stroke="#362430" stroke-width="3"/><title>'+location()[4]+'</title></g>';
+  const {x,y}=point(cell),theme=location()[2];
+  // Every prop remains within a single cell and ignores pointer events; the engine's hitboxes are untouched.
+  const art=theme==='factory'?(cell%2?'roof':'alley'):theme;
+  return '<g pointer-events="none" transform="translate('+x+' '+y+')"><ellipse rx="36" ry="12" cy="0" fill="#24172b88"/><image href="assets/bsc/prop-'+art+'.webp" x="-43" y="-75" width="86" height="84" preserveAspectRatio="xMidYMax meet"/><title>'+location()[4]+'</title></g>';
  }).join('');
  return props.map(([cell,w,h,box,shape])=>{
   const {x,y}=point(cell);
@@ -90,10 +92,10 @@ function panel(u){
    const reason=u.locked?'Блокировка · '+u.locked:u.cd[i]?'Откат · '+u.cd[i]:
      (u.k===0&&i===2||skill.effect==='shield')&&u.shield?'Щит активен':!E.options(g,u,i).length?'Нет цели':'';
    const hint=skill.text+' Перезарядка — '+skill.cd+' х.';
-   return `<button class="sy-card move-${i} ${u.k>=5?'campaign-ability':''}" aria-pressed="${selected}" title="${hint}"
+   return `<button class="sy-card move-${i} ${u.k>=5?'campaign-ability':''}" data-effect="${skill.effect||'original'}" aria-pressed="${selected}" title="${hint}"
      aria-label="${skill.name}. ${hint} ${reason}" style="--row:${u.k*25}%"
      ${active&&!reason?'':'disabled'} onclick="SchoolGame.${selected?'cancel()':'select('+i+')'}">
-     ${u.k>=5?'<strong>'+skill.name+'</strong><span>'+skill.text+'</span><small>Откат '+skill.cd+' · '+(skill.range===0?'на себя':skill.range+' кл.')+'</small>':''}
+     ${u.k>=5?'<i class="bsc-skill-art" aria-hidden="true"></i><strong>'+skill.name+'</strong><span>'+skill.text+'</span><small>Откат '+skill.cd+' · '+(skill.range===0?'на себя':skill.range+' кл.')+'</small>':''}
      ${u.k===3&&i===2?'<span class="swap-info">Меняет местами двух врагов на всём поле<br>Откат — '+skill.cd+' ходов</span>':''}
      ${reason?'<em>'+reason+'</em>':''}</button>`;
  }).join('');
