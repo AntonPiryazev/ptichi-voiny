@@ -52,7 +52,6 @@ body :is(.school-bird,.sy-queue i)[class*="bird-"]:where(.bird-5,.bird-6,.bird-7
 #bird-panel::before{display:none}
 #bird-panel .card-sheet{position:relative;isolation:isolate}
 #bird-panel .card-sheet::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--frame) center/100% 100% no-repeat}
-#bird-panel.campaign-card-new .card-portrait{background:var(--sprite) center/contain no-repeat}
 #bird-panel.campaign-card-new #card-name{font-size:clamp(28px,10.5cqw,92px)}
 #bird-panel.campaign-card-new .skill-heading h3{white-space:normal;font-size:3.3cqw}
 #bird-panel.campaign-card-new .skill-emblem{display:grid;place-items:center;color:#fff7d1;font:900 10cqw/1 Arial;text-shadow:.3cqw .4cqw #311427}
@@ -123,7 +122,6 @@ body :is(.school-bird,.sy-queue i)[class*="bird-"]:where(.bird-5,.bird-6,.bird-7
 .sy-arena .sy-queue i:where(.bird-5,.bird-6,.bird-7,.bird-8,.bird-9,.bird-10,.bird-11,.bird-12,.bird-13,.bird-14,.bird-15,.bird-16,.bird-17,.bird-18,.bird-19){
  background-size:155% auto!important;background-position:76% 7%!important;
 }
-#bird-panel.campaign-card-new .card-portrait{background-position:center 95%;background-size:95% auto;}
 @media (min-aspect-ratio:4/5),(hover:hover){#bird-layer{width:min(97vw,77dvh,900px)}}
 .campaign-location{
   top:1.25%;left:1.1%;max-width:31%;padding:.28em .68em .38em;
@@ -183,20 +181,51 @@ body :is(.school-bird,.sy-queue i)[class*="bird-"]:where(.bird-5,.bird-6,.bird-7
 [data-effect="hidden"]{--effect-x:33.33333%;--effect-y:100.00000%;--effect-tint:#702e92;}
 [data-effect="slow"]{--effect-x:66.66667%;--effect-y:100.00000%;--effect-tint:#702e92;}
 
-/* Синица — крупный план по образцу воробья. */
-#bird-panel.campaign-card-new[data-species="5"] .card-portrait {
-  background-size: 154% auto;
-  background-position: 84% 11%;
-}
+/* Индивидуальное кадрирование портретов без изменения боевых спрайтов. */
+#bird-panel[data-species="5"] { --portrait-crop: 84% 11% / 154% auto; }
+#bird-panel[data-species="6"] { --portrait-crop: 85% 6% / 158% auto; }
+#bird-panel[data-species="7"] { --portrait-crop: 94% 4% / 150% auto; }
+#bird-panel[data-species="8"] { --portrait-crop: 98% 10% / 168% auto; }
+#bird-panel[data-species="9"] { --portrait-crop: 96% 6% / 150% auto; }
+#bird-panel[data-species="10"] { --portrait-crop: 99% 5% / 155% auto; }
+#bird-panel[data-species="11"] { --portrait-crop: 94% 3% / 162% auto; }
+#bird-panel[data-species="12"] { --portrait-crop: 92% 3% / 151% auto; }
+#bird-panel[data-species="13"] { --portrait-crop: 102% 10% / 164% auto; }
+#bird-panel[data-species="14"] { --portrait-crop: 100% 17% / 157% auto; }
+#bird-panel[data-species="15"] { --portrait-crop: 90% 2% / 155% auto; }
+#bird-panel[data-species="16"] { --portrait-crop: 81% 10% / 168% auto; }
+#bird-panel[data-species="17"] { --portrait-crop: 88% -2% / 144% auto; }
+#bird-panel[data-species="18"] { --portrait-crop: 84% 7% / 164% auto; }
+#bird-panel[data-species="19"] { --portrait-crop: 85% -5% / 144% auto; }
+#bird-panel.campaign-card-new .card-portrait { background: var(--sprite) var(--portrait-crop) no-repeat; }
+
+/* Рисованные плашки папки. Замок, выбор и уровень остаются динамическими. */
 @media (min-aspect-ratio:4/5), (hover:hover) {
-  .flock-book .book-grid .campaign-new[data-species="5"] {
-    background: url("bsc/tit-roster.webp") center / 100% 100% no-repeat;
+  .book-grid [data-species="5"] { --tile: url("bsc/tit-roster.webp") center / 100% 100%; }
+  .book-grid [data-species="6"] { --tile: url("bsc/roster-6.webp") 0% 0% / 200% 200%; }
+  .book-grid [data-species="7"] { --tile: url("bsc/roster-6.webp") 100% 0% / 200% 200%; }
+  .book-grid [data-species="8"] { --tile: url("bsc/roster-6.webp") 0% 100% / 200% 200%; }
+  .book-grid [data-species="9"] { --tile: url("bsc/roster-6.webp") 100% 100% / 200% 200%; }
+  .book-grid [data-species="10"] { --tile: url("bsc/roster-10.webp") 0% 0% / 200% 200%; }
+  .book-grid [data-species="11"] { --tile: url("bsc/roster-10.webp") 100% 0% / 200% 200%; }
+  .book-grid [data-species="12"] { --tile: url("bsc/roster-10.webp") 0% 100% / 200% 200%; }
+  .book-grid [data-species="13"] { --tile: url("bsc/roster-10.webp") 100% 100% / 200% 200%; }
+  .book-grid [data-species="14"] { --tile: url("bsc/roster-14.webp") 0% 0% / 200% 200%; }
+  .book-grid [data-species="15"] { --tile: url("bsc/roster-14.webp") 100% 0% / 200% 200%; }
+  .book-grid [data-species="16"] { --tile: url("bsc/roster-14.webp") 0% 100% / 200% 200%; }
+  .book-grid [data-species="17"] { --tile: url("bsc/roster-14.webp") 100% 100% / 200% 200%; }
+  .book-grid [data-species="18"] { --tile: url("bsc/roster-18.webp") 0% 0% / 100% 200%; }
+  .book-grid [data-species="19"] { --tile: url("bsc/roster-18.webp") 0% 100% / 100% 200%; }
+  .flock-book .book-grid .campaign-new {
+    background: var(--tile) no-repeat;
     border: 0;
     box-shadow: none;
   }
-  .flock-book .book-grid .campaign-new[data-species="5"] b { right: 16%; top: 6%; }
-  .flock-book .book-grid .campaign-new[data-species="5"]::before,
-  .flock-book .book-grid .campaign-new[data-species="5"] span {
+  .flock-book .book-grid .campaign-new b { right: 16%; top: 6%; }
+  .flock-book .book-grid .campaign-new:nth-child(n+9) b { width: 2.05cqw; top: 5%; right: 21%; }
+  .flock-book .book-grid .campaign-new:nth-child(n+9):not(.campaign-locked) b { font-size: 1.65cqw; }
+  .flock-book .book-grid .campaign-new::before,
+  .flock-book .book-grid .campaign-new[data-species] span {
     display: none;
   }
 }
