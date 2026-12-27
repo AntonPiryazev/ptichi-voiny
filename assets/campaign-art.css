@@ -221,9 +221,8 @@ body :is(.school-bird,.sy-queue i)[class*="bird-"]:where(.bird-5,.bird-6,.bird-7
     border: 0;
     box-shadow: none;
   }
-  .flock-book .book-grid .campaign-new b { right: 16%; top: 6%; }
-  .flock-book .book-grid .campaign-new:nth-child(n+9) b { width: 2.05cqw; top: 5%; right: 21%; }
-  .flock-book .book-grid .campaign-new:nth-child(n+9):not(.campaign-locked) b { font-size: 1.65cqw; }
+  .flock-book .book-grid .campaign-new b { width: 2.05cqw; top: 5%; right: 21%; }
+  .flock-book .book-grid .campaign-new:not(.campaign-locked) b { font-size: 1.65cqw; }
   .flock-book .book-grid .campaign-new::before,
   .flock-book .book-grid .campaign-new[data-species] span {
     display: none;

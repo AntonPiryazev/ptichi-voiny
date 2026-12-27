@@ -81,7 +81,7 @@ body:not(.map-only)>main:has(#roster) {
 .book-grid {
   inset:39% 7.85% 2.4%;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  grid-template-rows:148fr 139fr 117fr 117fr 117fr;
+  grid-template-rows:repeat(5,minmax(0,1fr));
 }
 .book-grid .collection-bird, .unknown-bird { border-radius:1.2cqw }
 .book-grid .collection-bird span { display:none }
