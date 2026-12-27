@@ -228,10 +228,21 @@ body :is(.school-bird,.sy-queue i)[class*="bird-"]:where(.bird-5,.bird-6,.bird-7
               rgba(255,255,255,.55);
 }
 
-/* Три кнопки поверх двух напечатанных в рамке. */
+/* Закрываем напечатанные кнопки внутри золотого канта рамки. */
 #bird-panel .card-actions {
+  position: relative;
+  isolation: isolate;
   grid-template-columns: 44fr 32fr 24fr;
   gap: .55cqw;
+}
+#bird-panel .card-actions::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 2.8% 13%;
+  background: linear-gradient(110deg, #ffc017, #ffdb31 45%, #ffc416);
+  clip-path: polygon(0 0,100% 0,100% 80%,98% 100%,2% 100%,0 80%);
+  pointer-events: none;
 }
 #bird-panel .card-actions button, #bird-panel .campaign-upgrade {
   background: linear-gradient(165deg,#ffffff22 45%,transparent 46%),
