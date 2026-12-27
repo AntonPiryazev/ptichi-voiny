@@ -45,13 +45,44 @@ const BirdCard = (() => {
     return `<svg viewBox="0 0 64 52" aria-hidden="true"><path d="${path}"/></svg>`;
   }
 
-  function open(k) {
+  function training(k, bird) {
+    const {level, xp} = S.birds[k];
+    const {maxLevel, need, upgradeCost, badgeCost} = CampaignProgress;
+    if (level >= maxLevel) return `
+      <div class="training-row">Уровень ${level} · Максимальный уровень</div>
+      <div class="training-row">Обучение завершено</div>`;
+    const target = need(level), cost = upgradeCost(S,level), badges = badgeCost(level);
+    const next = Yard.stats(k,level+1);
+    const gains = stats.filter(([,key])=>next[key]>bird[key])
+      .map(([label,key])=>label+' +'+(next[key]-bird[key])+(key==='def'?'%':'')).join(' · ');
+    const crumbs = n=>count(n,'крошка','крошки','крошек');
+    const marks = n=>count(n,'значок','значка','значков');
+    const price = crumbs(cost)+(badges?' + '+marks(badges):'');
+    const missing = [];
+    if (xp < target) missing.push((target-xp)+' опыта');
+    if (S.money < cost) missing.push(crumbs(cost-S.money));
+    if (S.badges < badges) missing.push(marks(badges-S.badges));
+    return `
+      <div class="training-row">
+        <div class="training-head"><strong class="ink">Уровень ${level} → ${level+1}</strong>
+          <span>Опыт ${xp} / ${target}</span></div>
+        <div class="training-bar"><i style="width:${Math.min(100,xp*100/target)}%"></i></div>
+        <span>${gains}</span>
+      </div>
+      <div class="training-row training-cost">
+        <div>В наличии<br>${crumbs(S.money)} · ${marks(S.badges)}</div>
+        <button type="button" class="campaign-upgrade" ${missing.length?'disabled':''}>
+          <strong class="ink">Обучить</strong><span>${price}</span>
+        </button>
+        <small>${missing.length?'Не хватает · '+missing.join(' · '):'Можно повысить уровень'}</small>
+      </div>`;
+  }
+
+  function open(k, learning = false) {
     if(!Yard.base[k])return;
     CampaignProgress.ensure(S);
     const have=CampaignProgress.owned(S,k),ready=CampaignProgress.eligible(S,k),progress=S.birds[k],lv=progress?.level||1;
     const bird=Yard.stats(k,lv),active=S.lineup.includes(k);
-    const need=CampaignProgress.need(lv),cost=CampaignProgress.upgradeCost(S,lv),badges=CampaignProgress.badgeCost(lv);
-    const enough=have&&lv<10&&progress.xp>=need&&S.money>=cost&&S.badges>=badges;
     const lineFull=!active&&S.lineup.every(k=>k!==null);
     const price=CampaignProgress.price(k);
     panel.dataset.species = k;panel.classList.toggle('campaign-card-new',k>=5);
@@ -65,26 +96,39 @@ const BirdCard = (() => {
       <dl class="card-stats">
         ${stats.map(([label, key]) => `<div class="ink"><dt>${label}</dt><dd>${bird[key]}${key==='def'?'%':''}</dd></div>`).join('')}
       </dl>
-      <div class="card-skills">
-        ${Yard.skills[k].map(ability).join('')}
+      <div class="card-skills" id="bird-details" aria-live="polite">
+        ${learning ? training(k,bird) : Yard.skills[k].map(ability).join('')}
       </div>
       <div class="card-actions">
         <button type="button" class="card-lineup" data-active="${active}" ${have?(lineFull?'disabled':''):(ready&&S.money>=price?'':'disabled')}>
           ${symbol(active ? 'M9 17H60L55 35H4Z' : 'M29 4H45L41 18H58L54 34H37L33 48H17L21 34H5L9 18H25Z')}
           <span class="ink">${have?(active?'Убрать из стаи':lineFull?'Стая полна':'Добавить в стаю'):ready?'Нанять · '+price:'Закрыто'}</span>
         </button>
+        <button type="button" class="card-training" aria-controls="bird-details" ${have?'':'disabled'}>
+          <span class="ink">${learning?'Способности':'Обучение'}</span>
+        </button>
         <button type="button" class="card-back" autofocus>
           ${symbol('M3 26L30 4L28 16H61L56 36H24L22 48Z')}
           <span class="ink">Назад</span>
         </button>
       </div></div>
-      <section class="campaign-development">
-       ${CampaignProgress.wallet()}
-       ${have?'<div class="campaign-dev-title"><b>Уровень '+lv+' / 10</b><span>'+(lv===10?'Максимальный ранг':progress.xp+' / '+need+' опыта')+'</span></div><div class="campaign-xp"><i style="width:'+(lv===10?100:Math.min(100,100*progress.xp/need))+'%"></i></div>': '<p>'+(ready?'Птица готова вступить в стаю.':'Откроется после захвата '+(k-4)+' территорий.')+'</p>'}
-       ${have&&lv<10?'<p>Следующий уровень: рост здоровья и атаки, каждые два уровня — +1 защита.</p><button class="campaign-upgrade" '+(enough?'':'disabled')+'>Обучить · '+cost+' крошек'+(badges?' и '+badges+' знач.':'')+'</button>':''}
-      </section>`;
+      ${have?'':`<section class="campaign-development">
+        ${CampaignProgress.wallet()}
+        <p>${ready?'Птица готова вступить в стаю.':'Откроется после захвата '+(k-4)+' территорий.'}</p>
+      </section>`}`;
     panel.querySelector('.card-lineup').onclick = () => {if(have)toggleBird(k);else if(CampaignProgress.recruit(k))open(k)};
-    panel.querySelector('.campaign-upgrade')?.addEventListener('click',()=>{if(CampaignProgress.upgrade(k))open(k)});
+    const toggle = panel.querySelector('.card-training');
+    toggle.onclick = () => {
+      learning = !learning;
+      panel.querySelector('#bird-details').innerHTML = learning ? training(k,bird) : Yard.skills[k].map(ability).join('');
+      toggle.querySelector('span').textContent = learning ? 'Способности' : 'Обучение';
+    };
+    panel.querySelector('#bird-details').onclick = e => {
+      if (e.target.closest('.campaign-upgrade') && CampaignProgress.upgrade(k)) {
+        open(k,true);
+        panel.querySelector('.card-training').focus({preventScroll:true});
+      }
+    };
     panel.querySelector('.card-back').onclick = hideBird;
     if(!layer.open)layer.showModal();
     layer.scrollTop = 0;
