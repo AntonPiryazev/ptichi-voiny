@@ -182,3 +182,21 @@ body :is(.school-bird,.sy-queue i)[class*="bird-"]:where(.bird-5,.bird-6,.bird-7
 [data-effect="shieldAlly"]{--effect-x:0.00000%;--effect-y:100.00000%;--effect-tint:#126c9a;}
 [data-effect="hidden"]{--effect-x:33.33333%;--effect-y:100.00000%;--effect-tint:#702e92;}
 [data-effect="slow"]{--effect-x:66.66667%;--effect-y:100.00000%;--effect-tint:#702e92;}
+
+/* Синица — крупный план по образцу воробья. */
+#bird-panel.campaign-card-new[data-species="5"] .card-portrait {
+  background-size: 154% auto;
+  background-position: 84% 11%;
+}
+@media (min-aspect-ratio:4/5), (hover:hover) {
+  .flock-book .book-grid .campaign-new[data-species="5"] {
+    background: url("bsc/tit-roster.webp") center / 100% 100% no-repeat;
+    border: 0;
+    box-shadow: none;
+  }
+  .flock-book .book-grid .campaign-new[data-species="5"] b { right: 16%; top: 6%; }
+  .flock-book .book-grid .campaign-new[data-species="5"]::before,
+  .flock-book .book-grid .campaign-new[data-species="5"] span {
+    display: none;
+  }
+}
