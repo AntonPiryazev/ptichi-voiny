@@ -600,7 +600,7 @@ function flockBook(){
   }).join('');
   const birds=species.map((name,k)=>{
     const active=S.lineup.includes(k),have=CampaignProgress.owned(S,k),level=S.birds[k]?.level;
-    return `<button class="collection-bird ${k>=5?'campaign-new':''} ${have?'':'campaign-locked'}" aria-haspopup="dialog" data-species="${k}" aria-label="${name}${active?', в стае':''}" onclick="chooseFromCollection(${k})"><span aria-hidden="true">${name}</span>${active?'<b aria-hidden="true">✓</b>':!have?'<b aria-hidden="true">⌑</b>':''}${have?'<small class="campaign-rank">'+level+' ур.</small>':''}</button>`;
+    return `<button class="collection-bird ${k>=5?'campaign-new':''} ${have?'':'campaign-locked'}" aria-haspopup="dialog" data-species="${k}" aria-label="${name}${!have?', заблокирована':active?', в стае':''}" onclick="chooseFromCollection(${k})"><span aria-hidden="true">${name}</span>${active?'<b aria-hidden="true">✓</b>':''}${have?'<small class="campaign-rank">'+level+' ур.</small>':''}</button>`;
   }).join('');
   return `<section class="flock-book" aria-label="Моя стая">
     <button class="book-back" aria-label="К доске" onclick="enterCity()"></button>
@@ -901,4 +901,4 @@ document.querySelectorAll('.board-target').forEach(target=>{
 <link rel="stylesheet" href="assets/bird-card.css?v=2">
 <script src="assets/bird-card.js?v=campaign1"></script>
 </body></html>
-<link rel="stylesheet" href="assets/campaign-art.css?v=bsc5">
+<link rel="stylesheet" href="assets/campaign-art.css?v=bsc6">

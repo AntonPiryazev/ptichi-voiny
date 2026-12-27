@@ -37,7 +37,6 @@ body :is(.school-bird,.sy-queue i)[class*="bird-"]:where(.bird-5,.bird-6,.bird-7
 .flock-book .book-grid .campaign-new{background:linear-gradient(150deg,#fff1ce,#d8ab73);border:2px solid #5b281e;box-shadow:inset 0 0 0 2px #f7d8a1;border-radius:8px;isolation:isolate;overflow:hidden}
 .flock-book .book-grid .campaign-new::before{content:"";position:absolute;inset:1% 34% 4% 1%;background:var(--sprite) center/contain no-repeat;mask:none;clip-path:none;transform:none}
 .flock-book .book-grid .campaign-new span{display:block;position:absolute;left:45%;right:2%;bottom:22%;text-align:center;font:900 clamp(9px,1.9cqw,20px)/1 Arial,sans-serif;color:#301912;text-shadow:0 1px #fff0c6}
-.flock-book .book-grid .campaign-locked{filter:saturate(.32);opacity:.84}
 .flock-book .campaign-rank{position:absolute;bottom:2%;right:4%;padding:1px 5px;background:#401d27;color:#fff4be;border-radius:5px;font:bold clamp(9px,1.35cqw,15px)/1.15 Arial}
 .flock-book>.campaign-wallet{position:absolute;top:11.5%;right:8%;font:900 clamp(9px,1.55cqw,17px)/1.2 Arial;padding:2px 6px;max-width:84%;gap:0.6em}
 .campaign-wallet{background:#321d32;color:#ffe9ac;border:2px solid #fbd48b;border-radius:8px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;padding:9px;font-weight:800;text-align:center}
@@ -110,12 +109,6 @@ body :is(.school-bird,.sy-queue i)[class*="bird-"]:where(.bird-5,.bird-6,.bird-7
  text-shadow:0 .12em #291125,0 .19em #291125;
  -webkit-text-stroke:.13em #25111f;paint-order:stroke fill;
 }
-.flock-book .book-grid .campaign-locked{filter:saturate(.6) brightness(.9);opacity:1}
-.flock-book .book-grid .campaign-locked b{
- font-size:0;background:#311c2a;color:#ffe4a8;border:1px solid #ffe4a8;
-}
-.flock-book .book-grid .campaign-locked b::before{content:"";position:absolute;left:28%;top:20%;width:44%;height:44%;border:2px solid #ffe4a8;border-bottom:0;border-radius:60% 60% 0 0}
-.flock-book .book-grid .campaign-locked b::after{content:"";position:absolute;left:20%;top:44%;width:60%;height:36%;background:#ffe4a8;border-radius:2px}
 .flock-book .book-grid .campaign-new[data-species="14"] span{font-size:clamp(9px,1.65cqw,21px)}
 .flock-book .book-grid .campaign-new[data-species="8"] span{font-size:clamp(9px,1.85cqw,23px)}
 /* The same clean cutout is used on the board, in the queue, in the card, in the shop, and in the courtyard. */
@@ -227,4 +220,16 @@ body :is(.school-bird,.sy-queue i)[class*="bird-"]:where(.bird-5,.bird-6,.bird-7
   .flock-book .book-grid .campaign-new[data-species] span {
     display: none;
   }
+}
+
+/* Пелена и замок исчезают вместе с классом закрытой птицы. */
+.flock-book .book-grid .campaign-locked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: url("bsc/roster-lock.webp") center / auto 58% no-repeat
+              rgba(255,255,255,.55);
 }
